@@ -1,3 +1,53 @@
 [build-system]
-requires = ["setuptools", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.13.12,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "django-zero-settings"
+version = "0.1.13"
+description = "A Django utility for managing app settings."
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = ["Django>=2.2.8"]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Abolfazl Amiri", email = "aasmpro@gmail.com" }]
+classifiers = [
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/aasmpro/django-zero-settings"
+
+[dependency-groups]
+dev = ["ruff==0.17.6", "ty==1.1.0"]
+
+[tool.uv.dependency-groups]
+dev = { requires-python = ">=3.12" }
+
+[tool.uv.build-backend]
+module-name = "zero_settings"
+module-root = ""
+source-include = ["tests/**"]
+
+[tool.ruff]
+target-version = "py38"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Preserve the exception translation in ZeroSettings._getattr.
+"zero_settings/settings.py" = ["E722"]
+
+[tool.ty.environment]
+python-version = "3.8"
+
+[tool.ty.src]
+include = ["zero_settings"]

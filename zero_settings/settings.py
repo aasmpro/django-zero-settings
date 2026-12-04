@@ -1,3 +1,5 @@
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple, Union
+
 from django.conf import settings as django_settings
 from django.utils.module_loading import import_string
 
@@ -17,7 +19,7 @@ class ZeroSettings:
             # defaults settings
             # required, must be dict
             defaults={
-                "TEST_KEY": "test_key"
+                "TEST_KEY": "test_key",
                 "TEST_IMPORT": "module.file.class_name",
                 "TEST_IMPORT_LIST": [
                     "module.file.class_name_1",
@@ -30,7 +32,7 @@ class ZeroSettings:
             # optional, can be dict or None
             user_settings=None,
 
-            # list of settings that must be imported, lazy check,
+            # list of settings that must be imported, checked eagerly by default,
             # optional, can be list/tuple or None
             import_strings=["TEST_IMPORT", "TEST_IMPORT_LIST"],
 
@@ -74,20 +76,22 @@ class ZeroSettings:
     and return the class, rather than the string literal.
     """
 
+    _cached_settings: Dict[str, Any]
+
     def __init__(
         self,
-        key,
-        defaults,
-        user_settings=None,
-        import_strings=None,
-        removed_settings=None,
-        settings_doc=None,
-        use_cache=True,
-        strict_defaults=True,
-        pre_check_defaults=True,
-        pre_check_imports=True,
-        pre_check_removed=True,
-    ):
+        key: str,
+        defaults: Dict[str, Any],
+        user_settings: Optional[Dict[str, Any]] = None,
+        import_strings: Optional[Union[List[str], Tuple[str, ...]]] = None,
+        removed_settings: Optional[Union[Dict[str, str], Dict[str, Optional[str]]]] = None,
+        settings_doc: Optional[str] = None,
+        use_cache: bool = True,
+        strict_defaults: bool = True,
+        pre_check_defaults: bool = True,
+        pre_check_imports: bool = True,
+        pre_check_removed: bool = True,
+    ) -> None:
         if isinstance(key, str):
             self._key = key
         else:
@@ -158,27 +162,27 @@ class ZeroSettings:
         else:
             raise ValueError("pre_check_defaults must be boolean")
 
-        self._cached_attrs = set()
+        self._cached_attrs: Set[str] = set()
 
-    def _has_default(self, attr):
+    def _has_default(self, attr: str) -> bool:
         """
         True if attr is in defaults
         """
         return attr in self._defaults
 
-    def _is_removed(self, attr):
+    def _is_removed(self, attr: str) -> bool:
         """
         True if attr is in removed settings
         """
         return attr in self._removed_settings
 
-    def _is_import(self, attr):
+    def _is_import(self, attr: str) -> bool:
         """
         True if attr is in import strings
         """
         return attr in self._import_strings
 
-    def _cache(self, attr, value):
+    def _cache(self, attr: str, value: Any) -> None:
         """
         Cache and set class attr if use_cache is True
         """
@@ -186,7 +190,7 @@ class ZeroSettings:
             self._cached_attrs.add(attr)
             setattr(self, attr, value)
 
-    def _clear_cache(self, attr=None):
+    def _clear_cache(self, attr: Optional[str] = None) -> None:
         """
         Remove cached attrs and settings
         """
@@ -200,7 +204,7 @@ class ZeroSettings:
         elif attr and hasattr(self, attr):
             delattr(self, attr)
 
-    def _check_removed(self, attr):
+    def _check_removed(self, attr: str) -> None:
         """
         Check if an attribute is removed from settings
         """
@@ -212,14 +216,14 @@ class ZeroSettings:
                     msg += " Please refer to '%s' for available settings." % (self._settings_doc)
             raise RuntimeError(msg)
 
-    def _check_removed_settings(self, settings):
+    def _check_removed_settings(self, settings: Iterable[str]) -> None:
         """
         Check all setting keys for removed attributes
         """
         for attr in settings:
             self._check_removed(attr)
 
-    def _check_default_exists(self, attr):
+    def _check_default_exists(self, attr: str) -> None:
         """
         Check if attribute exists in default settings
         """
@@ -227,7 +231,7 @@ class ZeroSettings:
             if not self._has_default(attr):
                 raise AttributeError("Invalid setting: '%s.%s'" % (self._key, attr))
 
-    def _check_defaults(self, settings):
+    def _check_defaults(self, settings: Iterable[str]) -> None:
         """
         Check all setting keys to exist in default settings
         """
@@ -235,7 +239,7 @@ class ZeroSettings:
             for attr in settings:
                 self._check_default_exists(attr)
 
-    def _import_from_string(self, value, attr):
+    def _import_from_string(self, value: str, attr: str) -> Any:
         """
         Attempt to import setting from a string representation.
         """
@@ -250,7 +254,7 @@ class ZeroSettings:
             )
             raise ImportError(msg)
 
-    def _perform_import(self, value, attr):
+    def _perform_import(self, value: Any, attr: str) -> Any:
         """
         If the given setting is a string import notation,
         then perform the necessary import or imports.
@@ -263,32 +267,32 @@ class ZeroSettings:
             return [self._import_from_string(item, attr) for item in value]
         return value
 
-    def _import(self, attr):
+    def _import(self, attr: str) -> Any:
         """
         Import and return imported value of attr or raise ImportError
         """
         value = self._getattr(attr)
         return self._perform_import(value, attr)
 
-    def _check_import_strings(self, import_strings):
+    def _check_import_strings(self, import_strings: Iterable[str]) -> None:
         """
         Check if all import strings are valid
         """
         for attr in import_strings:
             self._import(attr)
 
-    def _get_user_settings(self):
+    def _get_user_settings(self) -> Dict[str, Any]:
         """
         Get and update user settings with provided key
         """
-        _cached_settings = getattr(django_settings, self._key, {})
+        _cached_settings: Dict[str, Any] = getattr(django_settings, self._key, {})
         if self._user_settings:
             _cached_settings.update(self._user_settings)
 
         return _cached_settings
 
     @property
-    def _settings(self):
+    def _settings(self) -> Dict[str, Any]:
         """
         Return cached settings or create one
         """
@@ -299,7 +303,7 @@ class ZeroSettings:
         else:
             return self._get_user_settings()
 
-    def _getattr(self, attr):
+    def _getattr(self, attr: str) -> Any:
         """
         Return settings attr or raise error
         """
@@ -311,7 +315,7 @@ class ZeroSettings:
         except:
             raise AttributeError("Invalid setting: '%s.%s'" % (self._key, attr))
 
-    def __getattr__(self, attr):
+    def __getattr__(self, attr: str) -> Any:
         """
         Return settings attr and cache if use_cache is True
         """
