@@ -46,3 +46,4 @@ The app reads `report_settings.PAGE_SIZE` as `50` and `report_settings.MAX_EXPOR
 - [Caching in Django tests](https://github.com/aasmpro/django-zero-settings/blob/master/docs/usage.md#read-fresh-values-in-tests)
 - [Type hints](https://github.com/aasmpro/django-zero-settings/blob/master/docs/usage.md#use-settings-in-typed-code)
 - [Development, testing, and releases](https://github.com/aasmpro/django-zero-settings/blob/master/docs/contributing.md)
+- [Changelog](https://github.com/aasmpro/django-zero-settings/blob/master/CHANGELOG.md)

@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "django-zero-settings"
-version = "0.1.13"
+version = "1.0.0"
 description = "A Django utility for managing app settings."
 readme = "README.md"
 requires-python = ">=3.8"
