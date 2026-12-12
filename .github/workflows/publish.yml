@@ -14,6 +14,11 @@ jobs:
   deploy:
     needs: test
     runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/django-zero-settings/
+    permissions:
+      id-token: write
     steps:
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         with:
@@ -24,6 +29,4 @@ jobs:
           name: dist
           path: dist
       - name: Publish the tested distributions
-        env:
-          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
-        run: uv publish --trusted-publishing never --check-url https://pypi.org/simple/ dist/*
+        run: uv publish --trusted-publishing always --check-url https://pypi.org/simple/ dist/*

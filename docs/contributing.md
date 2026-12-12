@@ -79,4 +79,17 @@ After building the distributions, you can rehearse the upload with the artifacts
 uv publish --dry-run --trusted-publishing never "$artifact_dir"/*.whl "$artifact_dir"/*.tar.gz
 ```
 
-Publishing a GitHub release runs the shared test workflow, then uploads the same verified wheel and source archive to PyPI. The upload step uses the repository's `PYPI_API_TOKEN` secret. [Publish workflow](../.github/workflows/publish.yml)
+Publishing a GitHub release runs the shared test workflow, then uploads the same verified wheel and source archive to PyPI. The upload step requires OIDC trusted publishing and runs in the `pypi` GitHub environment. [Publish workflow](../.github/workflows/publish.yml)
+
+Before the next release, add a GitHub trusted publisher in the project's [PyPI publishing settings](https://pypi.org/manage/project/django-zero-settings/settings/publishing/) with these exact values:
+
+| Field | Value |
+| --- | --- |
+| Owner | `aasmpro` |
+| Repository | `django-zero-settings` |
+| Workflow filename | `publish.yml` |
+| Environment | `pypi` |
+
+Create the `pypi` environment in the repository's GitHub settings and configure required reviewers to approve releases. The workflow grants `id-token: write` only to the upload job; no stored PyPI credentials are needed. See [PyPI's trusted publishing setup](https://docs.pypi.org/trusted-publishers/adding-a-publisher/).
+
+After the first successful trusted publish, delete the obsolete `PYPI_API_TOKEN` GitHub secret and revoke its token on PyPI. If the token is shared with other projects, migrate those projects before revoking it.
