@@ -71,13 +71,27 @@ The [compatibility matrix](usage.md#compatibility) lists the tested pairs. CI us
 
 ## Prepare a release
 
-Update the version in [pyproject.toml](../pyproject.toml) and the `VERSION` tuple in [zero_settings/__init__.py](../zero_settings/__init__.py). The package derives `__version__` from that tuple. Run `uv lock` after the version change and include the updated lockfile.
-
-After building the distributions, you can rehearse the upload with the artifacts from the previous section.
+Use Python 3.11+ to run the repository helper, with uv 0.13.12 on PATH. Publishing also requires GitHub CLI (`gh auth login`), Git push credentials, repository write access, and an origin URL on github.com. Git must have a commit identity configured. uv downloads missing Python runtimes and dependencies; all CI runtimes must be available on your platform.
 
 ```sh
-uv publish --dry-run --trusted-publishing never "$artifact_dir"/*.whl "$artifact_dir"/*.tar.gz
+./scripts/release.py                 # verify the working tree
+./scripts/release.py 1.0.2           # verify and apply version/changelog edits
+./scripts/release.py 1.0.2 --publish # verify, commit, tag, push, publish GitHub Release
 ```
+
+Add `-v` / `--verbose` for commands and detailed runtime-labeled output. Stable `X.Y.Z` versions (optional `v` prefix) are accepted, without leading zeros. Lower versions and existing local or remote tags are rejected; repeating the current version is allowed until its tag is used. Preparation needs origin access to check remote tags but makes no GitHub API calls. Check-only works offline once uv has the required dependencies and interpreters cached.
+
+Check-only and preparation allow any branch, staged and unstaged changes, nonignored untracked files, and deletions. The helper copies current working bytes into independent snapshots; it does not change your index. Each runtime builds its own wheel and source archive and runs the existing CI Django matrix. Python 3.12 also runs lint, formatting, types, helper safety tests, and installed-wheel typing checks. Each worker has its own environment, cache, distributions, and persistent log. All workers finish even when another fails. HEAD, index, and source changes during verification stop the operation. Only after every check passes does preparation update `pyproject.toml`, `uv.lock`, the exported `VERSION` tuple, and `CHANGELOG.md`. Dependency pins and historical examples remain unchanged.
+
+Changelog notes use Git commit subjects through HEAD since the nearest reachable stable release tag, excluding mechanical `version:`, `chore(release):`, and `release:` commits. No git-cliff installation is required. An empty range produces a short placeholder. Regenerating an unused version replaces only its section. Uncommitted changes are tested but do not appear in notes until committed; commit user-facing changes before preparing notes if they should be listed.
+
+`--publish` authorizes publication without another prompt. It requires origin's primary branch, HEAD synchronized with that branch, and no unfinished Git operation. Before checks it verifies remote access, tags, GitHub authentication, write permissions, and existing releases including drafts. After verification it stages **all nonignored changes**, commits exactly `version: VERSION`, checks raw index/commit bytes against the candidate (rejecting filter or hook changes), creates an annotated `vVERSION` tag, and atomically pushes the branch and that tag without force. It then creates a stable GitHub Release with `--verify-tag`. The existing published-release workflow handles PyPI; no package upload or documentation deployment runs from this helper. Existing environment protections stay in place.
+
+Full logs and release notes are kept under the Git common directory's `release-logs/<timestamp>/`, outside disposable snapshots. Failures report the stage and log path. The helper never resets changes, removes tags, or force-pushes. A failed publication can leave version edits, staging, a commit, or a tag locally. Inspect them before continuing. If a network response is lost, the remote action may already have succeeded.
+
+The failure output prints concrete recovery commands using the requested version and saved notes. First inspect `git status`, the release commit, `git ls-remote origin`, and `gh release view vVERSION --repo OWNER/REPO`. If the validated commit and tag exist locally but are absent remotely, retry the printed atomic push. If the remote tag points to the validated commit and no GitHub Release exists, retry the printed `gh release create ... --verify-tag --notes-file ...` command. If the release already exists, inspect its workflow run rather than recreating it. Do not rerun preparation against an already-created release tag, move tags, or overwrite concurrent remote work. A rejected branch protection rule must be resolved through the repository's normal process.
+
+Run helper safety tests separately with `uv run --locked python -m unittest discover -s scripts -v`. They use temporary Git repositories and mocked GitHub calls; they never publish this repository.
 
 Publishing a GitHub release runs the shared test workflow, then uploads the same verified wheel and source archive to PyPI. The upload step requires OIDC trusted publishing and runs in the `pypi` GitHub environment. [Publish workflow](../.github/workflows/publish.yml)
 

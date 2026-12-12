@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 - 2026-12-12
+
+No user-facing committed changes.
+
 ## 1.0.0
 
 ### Breaking changes
