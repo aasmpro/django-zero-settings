@@ -381,11 +381,12 @@ def publish(root, run, files, requested, branch, repo, notes_path):
     run.git(root, "add", "--all")
     verify_tree(root, run, files, run.git(root, "write-tree"))
     before = run.git(root, "rev-parse", "HEAD")
-    run.git(root, "commit", "-m", f"version: {requested}")
-    if run.git(root, "log", "-1", "--format=%B") != f"version: {requested}":
-        raise RuntimeError("Hook changed release commit message")
-    if run.git(root, "rev-parse", "HEAD^") != before:
-        raise RuntimeError("Unexpected release commit parent")
+    if run.git(root, "write-tree") != run.git(root, "rev-parse", "HEAD^{tree}"):
+        run.git(root, "commit", "-m", f"version: {requested}")
+        if run.git(root, "log", "-1", "--format=%B") != f"version: {requested}":
+            raise RuntimeError("Hook changed release commit message")
+        if run.git(root, "rev-parse", "HEAD^") != before:
+            raise RuntimeError("Unexpected release commit parent")
     verify_tree(root, run, files, "HEAD")
     if capture(root, run) != files or run.git(root, "write-tree") != run.git(
         root, "rev-parse", "HEAD^{tree}"

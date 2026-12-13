@@ -123,6 +123,17 @@ class ReleaseTests(unittest.TestCase):
             notes,
         )
 
+    def test_clean_release_reuses_validated_head(self):
+        remote = self.remote()
+        hook = remote / "hooks/pre-receive"
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        before = self.git("rev-parse", "HEAD")
+        with self.assertRaisesRegex(RuntimeError, "push --atomic"):
+            self.publish()
+        self.assertEqual(self.git("rev-parse", "HEAD"), before)
+        self.assertEqual(self.git("rev-parse", "v1.2.3^{}"), before)
+
     def test_filter_stops_before_commit(self):
         self.git("config", "filter.alter.clean", "sed s/original/filtered/")
         (self.root / ".gitattributes").write_text("file filter=alter\n")
