@@ -1,0 +1,71 @@
+/* Home only: documentation pages retain the configured DeltaDocs theme. */
+.zero-home {
+  --home-accent: var(--deltadocs-accent-color, #93d7b7);
+  --home-panel: var(--deltadocs-code-bg, #181d27);
+  --home-line: color-mix(in srgb, var(--md-default-fg-color) 18%, transparent);
+  --home-muted: color-mix(in srgb, var(--md-default-fg-color) 75%, transparent);
+  padding: 1.6rem 0 2rem;
+}
+.md-content__inner:has(.zero-home) > h1 { display: none; }
+.zero-home .headerlink { display: none; }
+.zero-home .zero-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(3rem, 7vw, 6rem);
+}
+.zero-home h1 {
+  color: var(--md-default-fg-color);
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -.065em;
+  font-weight: 700;
+  margin: 0 0 1.2rem;
+}
+.zero-home h1 span { color: var(--home-accent); }
+.zero-home .zero-lead { color: var(--home-muted); max-width: 34rem; font-size: .9rem; line-height: 1.8; }
+.zero-home .zero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.5rem 0 1.2rem; }
+.zero-home .md-button { border-radius: .25rem; padding: .65rem 1rem; font-size: .75rem; border: 1px solid var(--home-line); color: var(--home-accent); }
+.zero-home .md-button--primary { background: var(--home-accent); border-color: var(--home-accent); color: #0c3c26; }
+.zero-home .md-button:hover { background: #c9f0dd; color: #0c3c26; border-color: #c9f0dd; }
+.zero-home a:focus-visible { outline: 2px solid var(--home-accent); outline-offset: 5px; }
+.zero-home .zero-support { font-size: .65rem; color: var(--home-muted); }
+.zero-home .zero-examples { display: grid; gap: 1rem; min-width: 0; }
+.zero-home .zero-preview { min-width: 0; border: 1px solid var(--home-line); background: var(--home-panel); border-radius: .4rem; overflow: hidden; }
+.zero-home .zero-preview-label { margin: 0; padding: .8rem 1rem; font-size: .65rem; color: var(--home-accent); border-bottom: 1px solid var(--home-line); }
+.zero-home .zero-preview .highlight { margin: 0; }
+.zero-home .zero-preview pre { margin: 0; }
+.zero-home .zero-preview code { font-size: .68rem; }
+.zero-home .zero-install { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 2rem; align-items: start; border-block: 1px solid var(--home-line); padding: 1.5rem 0; }
+.zero-home h2 { font-size: clamp(1.2rem, 2.4vw, 1.7rem); font-weight: 600; letter-spacing: -.04em; line-height: 1.3; margin: 0 0 .7rem; }
+.zero-home .zero-install p { color: var(--home-muted); margin: 0; font-size: .75rem; }
+.zero-home .zero-install > div { min-width: 0; }
+.zero-home .zero-install .tabbed-set { margin: 0; }
+.zero-home .zero-section { padding-top: 3rem; }
+.zero-home .zero-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+.zero-home .zero-feature { display: flex; flex-direction: column; min-width: 0; padding: 1.2rem 0 0; border-top: 2px solid var(--home-accent); }
+.zero-home .zero-feature h3 { display: flex; align-items: center; gap: .6rem; font-size: .9rem; margin: .5rem 0; }
+.zero-home .zero-feature > p { font-size: .75rem; line-height: 1.8; color: var(--home-muted); }
+.zero-home .zero-feature > p:last-child { margin-top: auto; padding-top: 1rem; }
+.zero-home .zero-feature code { overflow-wrap: anywhere; }
+.zero-home .zero-feature .twemoji { color: var(--home-accent); width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+.zero-home .zero-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; border-top: 1px solid var(--home-line); padding-top: 1.5rem; margin-top: 3rem; }
+.zero-home .zero-bottom p { font-size: .75rem; color: var(--home-muted); }
+.zero-home .zero-links { display: flex; flex-direction: column; gap: .6rem; margin: 0; padding: 0; list-style: none; font-size: .75rem; }
+.zero-home .zero-links li { margin: 0; padding: 0; }
+.zero-home .zero-credit { margin-top: 2rem; max-width: 44rem; color: var(--home-muted); font-size: .65rem; }
+@media (max-width: 850px) {
+  .zero-home .zero-hero { grid-template-columns: 1fr; gap: 2rem; padding: 1.5rem 0 3rem; }
+  .zero-home .zero-install { grid-template-columns: 1fr; gap: 1rem; }
+  .zero-home .zero-features { grid-template-columns: 1fr; gap: 1rem; }
+  .zero-home .zero-bottom { grid-template-columns: 1fr; gap: 1rem; }
+  .zero-home h1 { font-size: clamp(2rem, 8vw, 3rem); }
+  .zero-home { padding-top: .5rem; }
+}
+/* Keep the theme's floated page actions out of the landing grid. */
+.zero-home { clear: both; display: flow-root; }
+.zero-home .zero-actions > p { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
+
+/* Landing page has its own calls to action; keep page tools in the guides. */
+.md-content__inner:has(.zero-home) > .md-content__button { display: none; }

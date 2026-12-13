@@ -72,8 +72,8 @@ class ZeroSettings:
 
         print(app_settings.TEST_KEY)
 
-    Any setting with string import paths will be automatically resolved
-    and return the class, rather than the string literal.
+    Settings named in import_strings resolve dotted paths to Python objects.
+    A string resolves to one object; a list or tuple of paths resolves to a list.
     """
 
     _cached_settings: Dict[str, Any]

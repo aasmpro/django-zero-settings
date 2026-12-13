@@ -1,9 +1,9 @@
 ![Tests](https://github.com/aasmpro/django-zero-settings/actions/workflows/tests.yml/badge.svg)
 ![PyPI](https://github.com/aasmpro/django-zero-settings/actions/workflows/publish.yml/badge.svg)
 
-# Django Zero Settings
+# [Django Zero Settings](https://gh.amiri.cc/django-zero-settings/)
 
-Django Zero Settings helps you manage settings for reusable Django apps. Define defaults in your app, let projects override them in `settings.py`, and read the values as attributes. The utility checks setting names, resolves dotted import paths for settings you choose, and can flag settings your app has removed. Its settings API is inspired by [Django REST Framework](https://www.django-rest-framework.org/api-guide/settings/).
+Django app settings, without the hassle. Define defaults in your reusable app, let projects override them in `settings.py`, and read the values as attributes. Django Zero Settings checks setting names, resolves selected dotted import paths, and rejects removed settings with migration messages. Its settings API is inspired by [Django REST Framework](https://www.django-rest-framework.org/api-guide/settings/).
 
 ## Install
 
@@ -12,38 +12,53 @@ Django Zero Settings helps you manage settings for reusable Django apps. Define 
 uv add django-zero-settings
 
 # or pip
-pip install django-zero-settings
+python -m pip install django-zero-settings
 ```
 
-Requires Python 3.8 or newer and Django 2.2.8 or newer. [Compatibility matrix](https://github.com/aasmpro/django-zero-settings/blob/master/docs/usage.md#compatibility) · [uv dependency guide](https://docs.astral.sh/uv/concepts/projects/dependencies/#adding-dependencies)
+Requires Python 3.8 or newer and Django 2.2.8 or newer. No entry in `INSTALLED_APPS` is needed. See [Compatibility](https://gh.amiri.cc/django-zero-settings/usage/compatibility/) for tested versions.
 
 ## Usage
 
-Define the your app’s module defaults, example `reports/app_settings.py`.
+For an existing Polls tutorial project, define defaults in `polls/app_settings.py`:
 
 ```python
 from zero_settings import ZeroSettings
 
-report_settings = ZeroSettings(
-    key="REPORTS",
-    defaults={"PAGE_SIZE": 25, "MAX_EXPORT_ROWS": 1000},
+poll_settings = ZeroSettings(
+    key="POLLS",
+    defaults={"QUESTION_LIMIT": 5, "ORDERING": "-pub_date"},
 )
 ```
 
-A project that uses the app can show more reports per page by overriding `PAGE_SIZE` in its Django `settings.py`.
+Override the question limit in `mysite/settings.py`:
 
 ```python
-REPORTS = {"PAGE_SIZE": 50}
+POLLS = {"QUESTION_LIMIT": 10}
 ```
 
-The app reads `report_settings.PAGE_SIZE` as `50` and `report_settings.MAX_EXPORT_ROWS` as the default `1000`.
+Read the values in your app, or try this in `python manage.py shell`:
+
+```python
+from polls.app_settings import poll_settings
+
+assert poll_settings.QUESTION_LIMIT == 10
+assert poll_settings.ORDERING == "-pub_date"
+```
+
+Django settings must be available before importing `polls.app_settings`. Follow the [Quickstart](https://gh.amiri.cc/django-zero-settings/usage/quickstart/) for prerequisites, installation, and the complete Polls view integration. The remaining guides use the same Polls app.
 
 ## Documentation
 
-- [Constructor options](https://github.com/aasmpro/django-zero-settings/blob/master/docs/usage.md#constructor-options)
-- [Dotted imports](https://github.com/aasmpro/django-zero-settings/blob/master/docs/usage.md#resolve-import-paths)
-- [Removed settings](https://github.com/aasmpro/django-zero-settings/blob/master/docs/usage.md#retire-a-setting)
-- [Caching in Django tests](https://github.com/aasmpro/django-zero-settings/blob/master/docs/usage.md#read-fresh-values-in-tests)
-- [Type hints](https://github.com/aasmpro/django-zero-settings/blob/master/docs/usage.md#use-settings-in-typed-code)
-- [Development, testing, and releases](https://github.com/aasmpro/django-zero-settings/blob/master/docs/contributing.md)
-- [Changelog](https://github.com/aasmpro/django-zero-settings/blob/master/CHANGELOG.md)
+- [Quickstart: install and configure the Polls app](https://gh.amiri.cc/django-zero-settings/usage/quickstart/)
+- [Configuration and explicit overrides](https://gh.amiri.cc/django-zero-settings/usage/configuration/)
+- [Validation](https://gh.amiri.cc/django-zero-settings/usage/validation/)
+- [Imports](https://gh.amiri.cc/django-zero-settings/usage/imports/#resolve-import-paths)
+- [Deprecation](https://gh.amiri.cc/django-zero-settings/usage/removed-settings/#retire-a-setting)
+- [Caching](https://gh.amiri.cc/django-zero-settings/usage/caching/)
+- [Testing with Django overrides](https://gh.amiri.cc/django-zero-settings/usage/testing/)
+- [Typing](https://gh.amiri.cc/django-zero-settings/usage/typing/#use-settings-in-typed-code)
+- [Constructor reference](https://gh.amiri.cc/django-zero-settings/usage/reference/)
+- [Troubleshooting](https://gh.amiri.cc/django-zero-settings/usage/troubleshooting/)
+- [Compatibility](https://gh.amiri.cc/django-zero-settings/usage/compatibility/)
+- [Development, testing, and releases](https://gh.amiri.cc/django-zero-settings/contributing/)
+- [Changelog](https://gh.amiri.cc/django-zero-settings/contributing/changelog/)

@@ -1,45 +1,11 @@
-# Development and contributing
+---
+icon: lucide/rocket
+description: Verify built distributions, prepare release notes, publish a GitHub release, and recover from publication failures.
+---
 
-The development environment runs on Python 3.12. The package and its annotations also need to work on Python 3.8, the installation minimum.
+# Releases
 
-## Set up the checkout
-
-Run these commands from the repository root with uv installed. The lockfile supplies the versions of Ruff, ty, and the dependencies used in the development environment.
-
-```sh
-uv python install 3.12
-uv sync --locked
-```
-
-The settings implementation lives in [zero_settings/settings.py](../zero_settings/settings.py). The wheel includes the types from that module and the [py.typed marker](../zero_settings/py.typed). The package metadata, build backend, and tool configuration live in [pyproject.toml](../pyproject.toml).
-
-## Run the checks
-
-```sh
-uv run --locked ruff check zero_settings tests
-uv run --locked ruff format --check zero_settings tests
-uv run --locked ty check
-```
-
-To format the settings implementation and its tests, pass both paths to Ruff.
-
-```sh
-uv run --locked ruff format zero_settings/settings.py tests/test.py
-```
-
-Ruff and ty target Python 3.8. Use annotations that can also be evaluated on that version, such as `Optional[str]` for a string that may be `None`.
-
-## Run the Django tests
-
-For a quick run during development, use the Django version installed by `uv sync`.
-
-```sh
-DJANGO_SETTINGS_MODULE=settings uv run --locked --directory tests python -m django test
-```
-
-The suite uses Django's `SimpleTestCase` and `override_settings`. Run from `tests/` so Django can find [settings.py](../tests/settings.py) and the dotted import fixtures in [utils.py](../tests/utils.py). Use a fresh settings dictionary for each override and remember to clear the cache before reading a changed value from an existing instance. See the [package guide](usage.md#read-fresh-values-in-tests) and the [test suite](../tests/test.py).
-
-When changing behavior, add a test through `ZeroSettings` or the public package import. Use subtests for variants that exercise the same behavior, such as invalid constructor arguments or different import values.
+Build and check distributions before preparing a release.
 
 ## Test a built distribution
 
@@ -53,7 +19,7 @@ DJANGO_SETTINGS_MODULE=settings uv run --directory tests --no-project \
     python check_installation.py test
 ```
 
-The installation check confirms the imported module comes from the installed distribution. It also checks the version exports, dependency metadata, `py.typed` marker, and a settings lookup before it runs the Django suite. See [check_installation.py](../tests/check_installation.py).
+The installation check confirms the imported module comes from the installed distribution. It also checks the version exports, dependency metadata, `py.typed` marker, and a settings lookup before it runs the Django suite. See [check_installation.py](https://github.com/aasmpro/django-zero-settings/blob/master/tests/check_installation.py).
 
 To check that the source archive installs, substitute the archive for the wheel and run the installation check without the `test` argument. This example uses Python 3.8 and the final compatible Django 2.2 patch.
 
@@ -62,12 +28,6 @@ DJANGO_SETTINGS_MODULE=settings uv run --directory tests --no-project \
     --python 3.8 --with "$artifact_dir"/*.tar.gz --with 'Django>=2.2.8,<2.3' \
     python check_installation.py
 ```
-
-## What CI runs
-
-GitHub Actions runs lint, formatting, and typing checks while it builds the release artifacts. Each Python job installs the same wheel and runs the Django suite for each series assigned to that job. CI checks the source archive on the oldest and newest Python versions and tests the wheel's typing with a valid and invalid constructor call. [Test workflow](../.github/workflows/tests.yml)
-
-The [compatibility matrix](usage.md#compatibility) lists the tested pairs. CI uses a version range for each Django series so each run picks up its latest compatible patch. Keep the matrix and test workflow in sync when changing support.
 
 ## Prepare a release
 
@@ -81,7 +41,7 @@ Use Python 3.11+ to run the repository helper, with uv 0.13.12 on PATH. Publishi
 
 Add `-v` / `--verbose` for commands and detailed runtime-labeled output. Stable `X.Y.Z` versions (optional `v` prefix) are accepted, without leading zeros. Lower versions and existing local or remote tags are rejected; repeating the current version is allowed until its tag is used. Preparation needs origin access to check remote tags but makes no GitHub API calls. Check-only works offline once uv has the required dependencies and interpreters cached.
 
-Check-only and preparation allow any branch, staged and unstaged changes, nonignored untracked files, and deletions. The helper copies current working bytes into independent snapshots; it does not change your index. Each runtime builds its own wheel and source archive and runs the existing CI Django matrix. Python 3.12 also runs lint, formatting, types, helper safety tests, and installed-wheel typing checks. Each worker has its own environment, cache, distributions, and persistent log. All workers finish even when another fails. HEAD, index, and source changes during verification stop the operation. Only after every check passes does preparation update `pyproject.toml`, `uv.lock`, the exported `VERSION` tuple, and `CHANGELOG.md`. Dependency pins and historical examples remain unchanged.
+Check-only and preparation allow any branch, staged and unstaged changes, nonignored untracked files, and deletions. The helper copies current working bytes into independent snapshots; it does not change your index. Each runtime builds its own wheel and source archive and runs the existing CI Django matrix. Python 3.12 also runs lint, formatting, types, helper safety tests, and installed-wheel typing checks. Each worker has its own environment, cache, distributions, and persistent log. All workers finish even when another fails. HEAD, index, and source changes during verification stop the operation. Only after every check passes does preparation update `pyproject.toml`, `uv.lock`, the exported `VERSION` tuple, and `docs/contributing/changelog.md`. Dependency pins and historical examples remain unchanged.
 
 Changelog notes use Git commit subjects through HEAD since the nearest reachable stable release tag, excluding mechanical `version:`, `chore(release):`, and `release:` commits. No git-cliff installation is required. An empty range produces a short placeholder. Regenerating an unused version replaces only its section. Uncommitted changes are tested but do not appear in notes until committed; commit user-facing changes before preparing notes if they should be listed.
 
@@ -93,7 +53,7 @@ The failure output prints concrete recovery commands using the requested version
 
 Run helper safety tests separately with `uv run --locked python -m unittest discover -s scripts -v`. They use temporary Git repositories and mocked GitHub calls; they never publish this repository.
 
-Publishing a GitHub release runs the shared test workflow, then uploads the same verified wheel and source archive to PyPI. The upload step requires OIDC trusted publishing and runs in the `pypi` GitHub environment. [Publish workflow](../.github/workflows/publish.yml)
+Publishing a GitHub release runs the shared test workflow, then uploads the same verified wheel and source archive to PyPI. The upload step requires OIDC trusted publishing and runs in the `pypi` GitHub environment. [Publish workflow](https://github.com/aasmpro/django-zero-settings/blob/master/.github/workflows/publish.yml)
 
 Before the next release, add a GitHub trusted publisher in the project's [PyPI publishing settings](https://pypi.org/manage/project/django-zero-settings/settings/publishing/) with these exact values:
 
@@ -107,3 +67,4 @@ Before the next release, add a GitHub trusted publisher in the project's [PyPI p
 Create the `pypi` environment in the repository's GitHub settings and configure required reviewers to approve releases. The workflow grants `id-token: write` only to the upload job; no stored PyPI credentials are needed. See [PyPI's trusted publishing setup](https://docs.pypi.org/trusted-publishers/adding-a-publisher/).
 
 After the first successful trusted publish, delete the obsolete `PYPI_API_TOKEN` GitHub secret and revoke its token on PyPI. If the token is shared with other projects, migrate those projects before revoking it.
+

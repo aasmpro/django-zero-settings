@@ -1,0 +1,77 @@
+[project]
+extra_css = ["assets/landing.css"]
+name = "Django Zero Settings"
+description = "Define defaults for reusable Django apps, override them in Django settings, and read values as attributes."
+url = "https://gh.amiri.cc/django-zero-settings/"
+
+[repo]
+url = "https://github.com/aasmpro/django-zero-settings"
+edit_uri = "edit/master/docs/"
+position = "header"
+
+[theme]
+name = "deltadocs"
+mode = "dark"
+switchable = false
+surface_mode = "opaque"
+icon_set = "lucide"
+custom_dir = "overrides"
+features = ["content.action.copy", "content.code.copy", "search.highlight", "content.action.edit"]
+
+[theme.font]
+text = "JetBrains Mono"
+code = "JetBrains Mono"
+diagram = "JetBrains Mono"
+
+[theme.palette]
+scheme = "gruvbox"
+primary = "#0C4B33"
+accent = "#93D7B7"
+background = "#0e1117"
+text = "#C1CAD2"
+header_text = "#F1FFF7"
+code_bg = "#181D27"
+code_header_bg = "#181D27"
+tab_header_bg = "#181D27"
+table_header_bg = "#181D27"
+
+[nav]
+features = ["tabs", "instant", "top", "footer", "sections"]
+items = [{ Home = "index.md" }, { Usage = [
+    { Start = [{ Quickstart = "usage/quickstart.md" }] },
+    { Features = [{ Configuration = "usage/configuration.md" }, { Validation = "usage/validation.md" }, { Imports = "usage/imports.md" }, { Deprecation = "usage/removed-settings.md" }, { Caching = "usage/caching.md" }] },
+    { Development = [{ Testing = "usage/testing.md" }, { Typing = "usage/typing.md" }] },
+    { Reference = [{ Constructor = "usage/reference.md" }, { Troubleshooting = "usage/troubleshooting.md" }, { Compatibility = "usage/compatibility.md" }] },
+] }, { Contribution = [{ "Contribute" = [{ Development = "contributing/index.md" }] }, { "Releases" = [{ "Release guide" = "contributing/releases.md" }, { Changelog = "contributing/changelog.md" }] }] }]
+
+[footer]
+social = [{ icon = "amiri/logo", url = "https://amiri.cc" }]
+
+# Use an explicit plugin list to replace the inherited catch-all LLM section.
+# Preserve the other bundled plugin settings below.
+[[plugins]]
+[plugins.llmstxt]
+full_output = "llms-full.txt"
+
+[plugins.llmstxt.sections]
+"Getting started" = ["index.md", "usage/quickstart.md"]
+Features = ["usage/configuration.md", "usage/validation.md", "usage/imports.md", "usage/removed-settings.md", "usage/caching.md"]
+"Testing and typing" = ["usage/testing.md", "usage/typing.md"]
+Reference = ["usage/reference.md", "usage/troubleshooting.md", "usage/compatibility.md"]
+Contributing = ["contributing/index.md", "contributing/releases.md", "contributing/changelog.md"]
+
+[[plugins]]
+[plugins.privacy]
+assets_include = ["fonts.googleapis.com/*", "fonts.gstatic.com/*"]
+links = false
+
+[[plugins]]
+search = {}
+
+[[plugins]]
+macros = {}
+
+[[plugins]]
+[plugins.minify]
+minify_html = true
+minify_js = true

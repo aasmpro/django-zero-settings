@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "django-zero-settings"
-version = "1.0.2"
+version = "1.1.0"
 description = "A Django utility for managing app settings."
 readme = "README.md"
 requires-python = ">=3.8"
@@ -25,7 +25,11 @@ classifiers = [
 Homepage = "https://github.com/aasmpro/django-zero-settings"
 
 [dependency-groups]
-dev = ["ruff==0.17.6", "ty==1.1.0"]
+dev = [
+    "ruff==0.17.6",
+    "ty==1.1.0",
+    "deltadocs>=2.4.1",
+]
 
 [tool.uv.dependency-groups]
 dev = { requires-python = ">=3.12" }

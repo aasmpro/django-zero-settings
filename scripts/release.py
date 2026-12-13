@@ -17,7 +17,12 @@ import tempfile
 import tomllib
 
 VERSION = re.compile(r"v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
-VERSION_FILES = ("pyproject.toml", "uv.lock", "zero_settings/__init__.py", "CHANGELOG.md")
+VERSION_FILES = (
+    "pyproject.toml",
+    "uv.lock",
+    "zero_settings/__init__.py",
+    "docs/contributing/changelog.md",
+)
 
 
 def version(value):
@@ -145,9 +150,9 @@ def prepare(root, candidate, requested, run):
         for s in history.splitlines()
         if not re.match(r"(?:version:|chore\(release\):|release:)", s)
     ]
-    notes = "\n".join(f"- {s}" for s in subjects) or "No user-facing committed changes."
-    heading = f"## {requested} - {datetime.now(timezone.utc):%Y-%m-%d}\n\n{notes}\n\n"
-    path = candidate / "CHANGELOG.md"
+    notes = "\n".join(f"- {s}" for s in subjects) or "Release metadata update."
+    heading = f"## {requested}\n\n{notes}\n\n"
+    path = candidate / "docs/contributing/changelog.md"
     text = path.read_text()
     text = re.sub(rf"(?ms)^## \[?{re.escape(requested)}\]?(?:[^\n]*)\n.*?(?=^## |\Z)", "", text)
     first = re.search(r"(?m)^## ", text)

@@ -90,16 +90,15 @@ class ReleaseTests(unittest.TestCase):
             release.remote_tags(self.root, self.run, "1.2.3")
 
     def test_prepare_preserves_dependencies_history_and_replaces_section(self):
-        source = Path(release.__file__).resolve().parents[1]
-        for name in release.VERSION_FILES:
-            path = self.root / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes((source / name).read_bytes())
+        self.fixtures()
         original_lock = (self.root / "uv.lock").read_text()
         release.prepare(self.root, self.root, "1.0.2", self.run)
         release.prepare(self.root, self.root, "1.0.2", self.run)
-        self.assertEqual((self.root / "CHANGELOG.md").read_text().count("## 1.0.2"), 1)
-        self.assertIn("## 0.1.13", (self.root / "CHANGELOG.md").read_text())
+        self.assertEqual(
+            (self.root / "docs/contributing/changelog.md").read_text().count("## 1.0.2"), 1
+        )
+        self.assertIn("## 1.0.2\n", (self.root / "docs/contributing/changelog.md").read_text())
+        self.assertIn("## 0.1.13", (self.root / "docs/contributing/changelog.md").read_text())
         self.assertEqual(
             original_lock.replace(
                 'name = "django-zero-settings"\nversion = "1.0.1"',
@@ -201,11 +200,23 @@ class ReleaseTests(unittest.TestCase):
             release.preflight(self.root, Fake(), "1.2.3")
 
     def fixtures(self):
-        source = Path(release.__file__).resolve().parents[1]
-        for name in release.VERSION_FILES:
+        # Keep release scenarios independent of the version being verified.
+        files = {
+            "pyproject.toml": '[project]\nname = "django-zero-settings"\nversion = "1.0.1"\n',
+            "uv.lock": (
+                'version = 1\n\n[[package]]\nname = "django-zero-settings"\nversion = "1.0.1"\n'
+                '\n[[package]]\nname = "django"\nversion = "4.2.8"\n'
+            ),
+            "zero_settings/__init__.py": "VERSION = VersionInfo(1, 0, 1)\n",
+            "docs/contributing/changelog.md": (
+                "# Changelog\n\n## 1.0.2 - 2000-01-01\n\nOld draft.\n\n"
+                "## 0.1.13 - 1999-01-01\n\nHistorical notes.\n"
+            ),
+        }
+        for name, content in files.items():
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes((source / name).read_bytes())
+            target.write_text(content)
 
     def test_main_verification_failure_never_mutates_source_or_index(self):
         self.fixtures()
