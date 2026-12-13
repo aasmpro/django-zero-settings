@@ -154,7 +154,14 @@ def prepare(root, candidate, requested, run):
     heading = f"## {requested}\n\n{notes}\n\n"
     path = candidate / "docs/contributing/changelog.md"
     text = path.read_text()
-    text = re.sub(rf"(?ms)^## \[?{re.escape(requested)}\]?(?:[^\n]*)\n.*?(?=^## |\Z)", "", text)
+    section = re.compile(
+        rf"(?ms)^## \[?{re.escape(requested)}\]?(?=[\s-]|$)[^\n]*\n(.*?)(?=^## |\Z)"
+    )
+    existing = section.search(text)
+    if existing and existing[1].strip():
+        notes = existing[1].strip()
+        heading = f"## {requested}\n\n{notes}\n\n"
+    text = section.sub("", text)
     first = re.search(r"(?m)^## ", text)
     offset = first.start() if first else len(text.rstrip()) + 2
     if not first:

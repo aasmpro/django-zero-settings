@@ -92,7 +92,8 @@ class ReleaseTests(unittest.TestCase):
     def test_prepare_preserves_dependencies_history_and_replaces_section(self):
         self.fixtures()
         original_lock = (self.root / "uv.lock").read_text()
-        release.prepare(self.root, self.root, "1.0.2", self.run)
+        notes = release.prepare(self.root, self.root, "1.0.2", self.run)
+        self.assertEqual(notes, "Old draft.")
         release.prepare(self.root, self.root, "1.0.2", self.run)
         self.assertEqual(
             (self.root / "docs/contributing/changelog.md").read_text().count("## 1.0.2"), 1
@@ -260,7 +261,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn("--verify-tag", output.getvalue())
         notes = list((self.root / ".git/release-logs").glob("*/v1.0.2-notes.md"))
         self.assertEqual(len(notes), 1)
-        self.assertIn("feat: original", notes[0].read_text())
+        self.assertEqual(notes[0].read_text(), "Old draft.\n")
 
     def test_stdin_closed(self):
         output = self.run.run(["sh", "-c", "read answer || echo closed"], self.root)

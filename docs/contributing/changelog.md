@@ -7,7 +7,17 @@ description: Review Django Zero Settings release history, compatibility changes,
 
 ## 1.1.0
 
-Release metadata update.
+### Added
+
+- Add a DeltaDocs documentation site and a dedicated GitHub Pages build and deployment workflow.
+
+### Changed
+
+- Link README documentation guides to the published site.
+- Merge installation and the Polls walkthrough into one Quickstart, use Polls examples throughout, and move the compatibility matrix to Reference to remove duplicate setup instructions.
+- Add the missing `override_settings` import so the uncached settings example can be copied independently.
+- Clarify that only settings named in `import_strings` resolve dotted paths, and that resolved values can be any Python object.
+- Move the changelog into the documentation site and update the release helper to generate entries without dates and preserve existing release notes.
 
 ## 1.0.2
 
