@@ -1,0 +1,5 @@
+/* Soften admonition backgrounds without changing other theme surfaces. */
+.md-typeset .admonition,
+.md-typeset details {
+  --deltadocs-colored-bg-tint: 12%;
+}

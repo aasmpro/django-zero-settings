@@ -55,17 +55,21 @@ jobs:
           cat > valid.py <<'PY'
           from zero_settings import ZeroSettings
 
-          settings: ZeroSettings = ZeroSettings("APP", {"TOKEN": "default"}, use_cache=True)
+          class App(ZeroSettings):
+              TOKEN = "default"
+
+          settings: ZeroSettings = App(strict=True, lazy=True, TOKEN="configured")
           PY
           cat > invalid.py <<'PY'
           from zero_settings import ZeroSettings
 
-          ZeroSettings("APP", {}, use_cache="yes")
+          ZeroSettings(strict="yes")
+          ZeroSettings(lazy="yes")
           PY
 
           "$ty" check --python .venv --python-version 3.8 valid.py
           if diagnostic=$("$ty" check --python .venv --python-version 3.8 invalid.py 2>&1); then
-            echo "Expected ty to reject a non-boolean use_cache"
+            echo "Expected ty to reject non-boolean constructor controls"
             exit 1
           fi
           printf '%s\n' "$diagnostic"

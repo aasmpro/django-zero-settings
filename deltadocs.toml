@@ -1,5 +1,5 @@
 [project]
-extra_css = ["assets/landing.css"]
+extra_css = ["assets/landing.css", "assets/admonitions.css"]
 name = "Django Zero Settings"
 description = "Define defaults for reusable Django apps, override them in Django settings, and read values as attributes."
 url = "https://gh.amiri.cc/django-zero-settings/"
@@ -38,10 +38,11 @@ table_header_bg = "#181D27"
 [nav]
 features = ["tabs", "instant", "top", "footer", "sections"]
 items = [{ Home = "index.md" }, { Usage = [
-    { Start = [{ Quickstart = "usage/quickstart.md" }] },
-    { Features = [{ Configuration = "usage/configuration.md" }, { Validation = "usage/validation.md" }, { Imports = "usage/imports.md" }, { Deprecation = "usage/removed-settings.md" }, { Caching = "usage/caching.md" }] },
-    { Development = [{ Testing = "usage/testing.md" }, { Typing = "usage/typing.md" }] },
-    { Reference = [{ Constructor = "usage/reference.md" }, { Troubleshooting = "usage/troubleshooting.md" }, { Compatibility = "usage/compatibility.md" }] },
+    { "Getting started" = [{ Quickstart = "usage/quickstart.md" }] },
+    { Settings = [{ Configuration = "usage/configuration.md" }, { "Value validation" = "usage/validation.md" }, { "Type checking" = "usage/typing.md" }, { "Import resolution" = "usage/imports.md" }, { Inheritance = "usage/inheritance.md" }] },
+    { Lifecycle = [{ "Settings resolution" = "usage/resolution.md" }, { "Versioned deprecation" = "usage/deprecation.md" }] },
+    { Development = [{ "Testing settings" = "usage/testing.md" }] },
+    { Reference = [{ "API reference" = "usage/api-reference.md" }, { "Errors & warnings" = "usage/errors.md" }, { Compatibility = "usage/compatibility.md" }] },
 ] }, { Contribution = [{ "Contribute" = [{ Development = "contributing/index.md" }] }, { "Releases" = [{ "Release guide" = "contributing/releases.md" }, { Changelog = "contributing/changelog.md" }] }] }]
 
 [footer]
@@ -55,9 +56,10 @@ full_output = "llms-full.txt"
 
 [plugins.llmstxt.sections]
 "Getting started" = ["index.md", "usage/quickstart.md"]
-Features = ["usage/configuration.md", "usage/validation.md", "usage/imports.md", "usage/removed-settings.md", "usage/caching.md"]
-"Testing and typing" = ["usage/testing.md", "usage/typing.md"]
-Reference = ["usage/reference.md", "usage/troubleshooting.md", "usage/compatibility.md"]
+Settings = ["usage/configuration.md", "usage/validation.md", "usage/typing.md", "usage/imports.md", "usage/inheritance.md"]
+Lifecycle = ["usage/resolution.md", "usage/deprecation.md"]
+Development = ["usage/testing.md"]
+Reference = ["usage/api-reference.md", "usage/errors.md", "usage/compatibility.md"]
 Contributing = ["contributing/index.md", "contributing/releases.md", "contributing/changelog.md"]
 
 [[plugins]]
@@ -75,3 +77,10 @@ macros = {}
 [plugins.minify]
 minify_html = true
 minify_js = true
+
+[[plugins]]
+[plugins.redirects.redirect_maps]
+"usage/caching.md" = "usage/resolution.md"
+"usage/removed-settings.md" = "usage/deprecation.md"
+"usage/reference.md" = "usage/api-reference.md"
+"usage/troubleshooting.md" = "usage/errors.md"

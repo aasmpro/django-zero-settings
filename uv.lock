@@ -93,7 +93,7 @@ wheels = [
 
 [[package]]
 name = "deltadocs"
-version = "2.4.1"
+version = "2.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "prompt-toolkit" },
@@ -102,9 +102,9 @@ dependencies = [
     { name = "tomli-w" },
     { name = "zensical" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b0/ac/1c26bd080833300fe5ccbc911a297e76933363b25b15ad3e30f8199b61a3/deltadocs-2.4.1.tar.gz", hash = "sha256:b3cca1e9642e891d2b8a6d4368596a515663be307d45dc3a9f8aa121685af4fb", size = 158247, upload-time = "2026-12-12T23:44:36.704Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/37/9d73ba8d359cde8fefd5c42e0155e5a0767f1fad09fbc330ceed080416cf/deltadocs-2.5.0.tar.gz", hash = "sha256:7b967b800ebe66e3e5dac48aa2dea759c25cf9a0188e18e07ec54d5cc88017d1", size = 157643, upload-time = "2026-12-24T17:18:53.722Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1e/ca/aa0a23b9a689c8988a86e629da4ee5152df803163905533c023a4e074900/deltadocs-2.4.1-py3-none-any.whl", hash = "sha256:074694029c4c2a21600267089dc5820d92d0ce3211e14103c2f8e4ba822694ce", size = 280322, upload-time = "2026-12-12T23:44:35.68Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/fd/4fe2444182e4981fd93c4ccbadae00bd797629acee6f0f8ebae51aa4cbc1/deltadocs-2.5.0-py3-none-any.whl", hash = "sha256:d4063fbbb5aa4e4fcc85204e7ec375910921bfe377cf095be5b2d1ac32d34df9", size = 278610, upload-time = "2026-12-24T17:18:52.626Z" },
 ]
 
 [[package]]
@@ -166,7 +166,7 @@ wheels = [
 
 [[package]]
 name = "django-zero-settings"
-version = "1.1.0"
+version = "2.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "django", version = "4.2.30", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
@@ -189,7 +189,7 @@ requires-dist = [{ name = "django", specifier = ">=2.2.8" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "deltadocs", marker = "python_full_version >= '3.12'", specifier = ">=2.4.1" },
+    { name = "deltadocs", marker = "python_full_version >= '3.12'", specifier = ">=2.5.0" },
     { name = "ruff", marker = "python_full_version >= '3.12'", specifier = "==0.17.6" },
     { name = "ty", marker = "python_full_version >= '3.12'", specifier = "==1.1.0" },
 ]

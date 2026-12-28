@@ -5,7 +5,39 @@ description: Review Django Zero Settings release history, compatibility changes,
 
 # Changelog
 
-## 1.1.0
+## 2.0.0
+
+### Breaking changes
+
+- Replace the dictionary-based constructor with subclass declarations: uppercase values supply defaults and uppercase methods transform or validate settings. Methods without a value default declare required settings.
+- Accept keyword-only `strict=True`, `lazy=False`, and setting overrides as constructor keywords. Remove v1 constructor options, cache controls, cache clearing, and precheck switches without a compatibility layer.
+- Prepare all values once during construction by default, with opt-in lazy resolution on first access. New instances read current Django configuration; existing instances keep their resolved values.
+
+### Added
+
+- Derive UPPER_SNAKE_CASE namespaces from class names, with an inherited `__namespace__` override.
+- Discover both namespace dictionaries and `NAMESPACE__SETTING` values. Precedence is constructor keywords, prefixed settings, dictionary values, then defaults; source dictionaries are never modified.
+- Add `@ZeroSettings.resolve` and `@ZeroSettings.deprecated(message, fail=False)` with one-time import resolution and construction-time warnings and migration errors.
+- Validate annotated class defaults and method inputs during strict resolution, including unions, optional values, literals, and nested containers. Report mismatches without printing configured values; skip annotation checks with `strict=False`.
+- Resolve cross-setting dependencies, detect cycles, and preserve getter exceptions. Replace configuration errors with Django's `ImproperlyConfigured`.
+- Add `lazy=True` to capture configuration during construction and resolve settings and dependencies on first access. Serialize first reads per instance, retry failures, and release pending state when resolution completes.
+- Add strict SemVer `__version__` metadata as a class string or read-only property, captured once per instance. Schedule deprecations with `since` and `removed_in`; keep `fail=True` for immediate retirement. Evaluate phases at construction across strict/lazy modes and inherited declarations.
+- Document caller-owned factory caching and testing with fresh instances inside Django overrides.
+- Add an inheritance guide with examples for subclass defaults, declaration replacement, namespace selection, shared helpers, and multiple inheritance.
+
+### Fixed
+
+- Reject async generator setting methods and `__version__` property getters at class definition, alongside coroutine and generator declarations.
+- Refresh getter error context when the same exception object is reused in a later resolution attempt. Preserve the original arguments and the failing dependency's name, including dependencies on other settings instances.
+- Preserve existing release notes under `v`-prefixed changelog headings, including bracketed and dated forms, when preparing a release.
+
+### Documentation
+
+- Consolidate troubleshooting into the error reference, reduce repeated lifecycle and validation guidance, make the Polls view optional in the Quickstart, and update release examples to a version newer than the package's current version.
+- Rename usage pages to `resolution.md`, `deprecation.md`, and `api-reference.md`; update links and generate redirects for the old URLs and the consolidated troubleshooting page.
+- Clarify contributor checks, release preparation, publishing, failure recovery, and conditional trusted-publisher setup.
+
+## v1.1.0
 
 ### Added
 
@@ -19,7 +51,7 @@ description: Review Django Zero Settings release history, compatibility changes,
 - Clarify that only settings named in `import_strings` resolve dotted paths, and that resolved values can be any Python object.
 - Move the changelog into the documentation site and update the release helper to generate entries without dates and preserve existing release notes.
 
-## 1.0.2
+## v1.0.2
 
 ### Added
 
@@ -27,7 +59,7 @@ description: Review Django Zero Settings release history, compatibility changes,
 - Add release helper safety tests and include release scripts in CI lint and formatting checks.
 - Document release preparation, publishing requirements, logs, and recovery steps.
 
-## 1.0.0
+## v1.0.0
 
 ### Breaking changes
 
@@ -44,7 +76,7 @@ description: Review Django Zero Settings release history, compatibility changes,
 - Streamline the regression suite and expand [CI coverage](../usage/compatibility.md) to 30 Python and Django combinations.
 - Verify the wheel and source distribution in CI and publish those same artifacts to PyPI.
 
-## 0.1.13
+## v0.1.13
 
 ### Changed
 

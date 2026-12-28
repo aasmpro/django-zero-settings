@@ -1,62 +1,48 @@
 ---
 icon: lucide/check
-description: Catch misspelled setting names, choose strict or permissive validation, and control when name checks run.
+description: Write custom value checks, require configured values, and derive settings from other settings.
 ---
 
 # Validation
 
-With `strict_defaults=True`, the keys in `defaults` define the supported setting names. Unknown configured names raise `AttributeError` during construction by default, helping catch misspellings before the app uses them.
+Use setting methods to validate application rules, transform inputs, and derive values from other settings. Methods run during construction by default, or on first access with `lazy=True`; see [Settings resolution](resolution.md) for the lifecycle.
 
-Set `pre_check_defaults=False` to defer this check until access, or `strict_defaults=False` to accept extra configured names. A name missing from both configuration and defaults still raises `AttributeError`. These checks validate names, not value types.
-
-<a id="example"></a>
-## Polls app example
-
-Run these standalone examples with `python manage.py shell` from `djangotutorial/`. The misspelled project setting causes construction to fail.
+## Validate values and require settings
 
 ```python
-from django.test import override_settings
 from zero_settings import ZeroSettings
 
-with override_settings(POLLS={"QUESTION_LIMT": 10}):
-    try:
-        ZeroSettings("POLLS", {"QUESTION_LIMIT": 5})
-    except AttributeError as error:
-        assert str(error) == "Invalid setting: 'POLLS.QUESTION_LIMT'"
+
+class Polls(ZeroSettings):
+    def QUERY_LIMIT(self, value: int = 5):
+        """Maximum number of questions; must be positive."""
+        if value < 1:
+            raise ValueError("must be positive.")
+        return value
+
+    def API_TOKEN(self, value):
+        """Supply the project's API token."""
+        return value
 ```
 
-## Options
+Without a `value` default, the setting must be supplied by configuration. Explicit `None` counts as supplied; reject it in the method if inappropriate. Missing required settings raise `ImproperlyConfigured` with the qualified name and method docstring.
 
-| Argument | Type | Default | Effect |
-| --- | --- | --- | --- |
-| `strict_defaults` | `bool` | `True` | Requires configured and accessed names to exist in defaults. |
-| `pre_check_defaults` | `bool` | `True` | Checks configured names during construction when strict mode is enabled. |
+Getter exceptions retain their original types and tracebacks, with the setting name prefixed to the message, such as `POLLS__QUERY_LIMIT must be positive.`. Custom checks still run with `strict=False`. [Typing](typing.md) covers annotation checks that run before the method; [declaration errors](errors.md#declaration-errors) lists supported method signatures.
 
-## Behavior
+## Read dependencies
 
-Disable the precheck to defer strict validation until attribute access.
+Methods may access other settings through attributes, regardless of declaration order:
 
 ```python
-with override_settings(POLLS={"QUESTION_LIMT": 10}):
-    poll_settings = ZeroSettings(
-        "POLLS", {"QUESTION_LIMIT": 5}, pre_check_defaults=False
-    )
-    try:
-        poll_settings.QUESTION_LIMT
-    except AttributeError as error:
-        assert "POLLS.QUESTION_LIMT" in str(error)
+class Polls(ZeroSettings):
+    def QUERY_LIMIT(self, value=None):
+        return self.PAGE_SIZE * 2 if value is None else value
+
+    PAGE_SIZE = 10
 ```
 
-Use permissive mode to accept additional configured names.
+Dependencies resolve once and store their final values, including imported objects. Lazy reads resolve only the accessed setting and its dependencies. A cycle raises `ImproperlyConfigured` with a chain such as `POLLS__FIRST -> POLLS__SECOND -> POLLS__FIRST`.
 
-```python
-with override_settings(POLLS={"INDEX_TITLE": "Latest polls"}):
-    poll_settings = ZeroSettings(
-        "POLLS", {"QUESTION_LIMIT": 5}, strict_defaults=False
-    )
-    assert poll_settings.INDEX_TITLE == "Latest polls"
-```
+Getters should avoid side effects. Eager construction may import modules and execute application code, so instantiate settings after any Django initialization those methods require. Lazy instances can defer that work until first access, but still require Django settings to be configured during construction. Defining the class does not resolve its configuration.
 
-Even in permissive mode, a name absent from both overrides and defaults raises `AttributeError`. Give supported settings defaults, including `None` when appropriate.
-
-See [Troubleshooting](troubleshooting.md#a-setting-name-is-rejected) if a name is rejected unexpectedly.
+See the failure examples for [required values](errors.md#required-values), [getter exceptions](errors.md#getter-failures), and [dependency cycles](errors.md#dependency-cycles). The [mode table](errors.md#mode-combinations) distinguishes checks skipped by `strict=False` from checks deferred by `lazy=True`.

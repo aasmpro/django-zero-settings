@@ -1,108 +1,41 @@
 ---
-icon: lucide/code
-description: Resolve dotted paths to Python objects, configure collections of imports, and defer eager import checks.
+icon: lucide/dot
+description: Resolve configured dotted paths into Python objects once, during construction or first access.
 ---
 
 # Imports
 
-Settings listed in `import_strings` can hold dotted Python paths instead of imported objects. `ZeroSettings` resolves a string to an object, or a list or tuple of paths to a list of objects, when the setting is read.
-
-Imports are also checked during construction by default. Set `pre_check_imports=False` to defer resolution until access. This allows projects to select functions or classes through configuration without importing them in their settings module.
-
-<a id="resolve-import-paths"></a>
-<a id="example"></a>
-## Polls app example
-
-Add optional queryset filters to the tutorial’s Polls index. These helpers are new extensions introduced by this guide.
-
-Create `polls/filters.py`. Each function accepts and returns a `Question` queryset:
-
-```python
-from django.utils import timezone
-
-
-def published_questions(queryset):
-    return queryset.filter(pub_date__lte=timezone.now())
-
-
-def with_choices(queryset):
-    return queryset.filter(choice__isnull=False).distinct()
-```
-
-Replace `polls/app_settings.py` from [Configuration](configuration.md) with this variant:
+Decorate a setting method with `@ZeroSettings.resolve` to import its returned value:
 
 ```python
 from zero_settings import ZeroSettings
 
-poll_settings = ZeroSettings(
-    key="POLLS",
-    defaults={
-        "QUESTION_LIMIT": 5,
-        "ORDERING": "-pub_date",
-        "QUESTION_FILTER": "polls.filters.published_questions",
-    },
-    import_strings=["QUESTION_FILTER"],
-)
-```
 
-In `IndexView.get_queryset()`, replace the method body with:
+class Polls(ZeroSettings):
+    @ZeroSettings.resolve
+    def BACKEND(self, value: str = "builtins.list"):
+        """Callable used to collect results."""
+        return value
+```
 
 ```python
-queryset = poll_settings.QUESTION_FILTER(Question.objects.all())
-return queryset.order_by(poll_settings.ORDERING)[:poll_settings.QUESTION_LIMIT]
+settings = Polls()
+assert settings.BACKEND is list
+assert settings.BACKEND([1, 2]) == [1, 2]
 ```
 
-The default helper retains the tutorial's exclusion of future questions. Changing the helper changes which questions the index can display, so preserve that rule in replacement filters unless you intend to change publication behavior.
+With `strict=True`, the configured value or parameter default is checked against the method's input annotation before the method runs. Its return value is then imported and stored. A string resolves to one object; lists and tuples resolve to lists of objects. `None` and already resolved scalar objects pass through unchanged; collections may also contain already resolved objects. The input annotation must allow the supplied form: the example accepts strings only. Use `Any` or `Union[str, type]` to accept imported classes as well.
 
-## Collections
-
-For several filters, use a separate variant of `polls/app_settings.py`:
+Project settings can provide paths through either configuration form:
 
 ```python
-from zero_settings import ZeroSettings
-
-poll_settings = ZeroSettings(
-    key="POLLS",
-    defaults={
-        "QUESTION_LIMIT": 5,
-        "ORDERING": "-pub_date",
-        "QUESTION_FILTERS": (
-            "polls.filters.published_questions",
-            "polls.filters.with_choices",
-        ),
-    },
-    import_strings=["QUESTION_FILTERS"],
-)
+POLLS__BACKEND = "builtins.tuple"
 ```
 
-Use this method body instead of the scalar-filter example:
+Resolution occurs once per setting during construction by default. With `lazy=True`, the method and import wait for first access; unused settings are never imported. Repeated reads return the stored object. A new instance resolves the path again, while Python normally reuses modules already present in `sys.modules`; module code is not forcibly reloaded.
 
-```python
-queryset = Question.objects.all()
-for filter_questions in poll_settings.QUESTION_FILTERS:
-    queryset = filter_questions(queryset)
-return queryset.order_by(poll_settings.ORDERING)[:poll_settings.QUESTION_LIMIT]
-```
+A bad path raises `ImportError` during resolution (construction by default, first access in lazy mode), including the path and qualified setting name, chained from the original error. Other exceptions raised by imported module code propagate unchanged.
 
-This version displays published questions that have choices. `distinct()` prevents questions with several choices appearing more than once. Existing questions without choices disappear from the index in this optional variant.
+The decorator can be stacked with [deprecated](deprecation.md) in either order. To attach import behavior to a simple class attribute, replace it with a setting method and decorate the method.
 
-## Options
-
-| Argument | Type | Default | Effect |
-| --- | --- | --- | --- |
-| `import_strings` | List or tuple of `str`, or `None` | `None` | Selects setting names whose values should be imported. |
-| `pre_check_imports` | `bool` | `True` | Resolves selected values during construction to check imports. |
-
-## Behavior
-
-A string resolves to one object. A list or tuple of paths resolves to a list of objects. `None` and scalar imported objects pass through unchanged. Collection elements must be dotted strings, rather than already imported objects.
-
-Eager checks resolve imports and may execute module code. The helpers above avoid importing app models at module level. Set `pre_check_imports=False` to defer resolution until access; this does not disable other constructor checks.
-
-Project overrides can also supply dotted paths under `POLLS` in `mysite/settings.py`.
-
-## Errors
-
-A failed import raises `ImportError` during construction by default, or on access when its precheck is disabled. The message includes the path and setting name, for example `Could not import 'polls.filters.missing_filter' for setting 'POLLS.QUESTION_FILTER'`.
-
-See [Troubleshooting](troubleshooting.md#an-import-fails-during-startup) to diagnose paths, dependencies, and imports that run before Django is ready.
+See [import failures](errors.md#import-failures) for a lazy `ImportError` example and exception chaining, [type errors](errors.md#type-errors) for input checks before imports, and [deprecation behavior](errors.md#deprecation-behavior) for retirement checks that prevent imports from running.

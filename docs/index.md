@@ -14,18 +14,16 @@ hide:
 
 <div markdown>
 
-# Django app settings,<br><span>without the hassle.</span>
+# type-safe<br>app settings,<br><span>without hassles.</span>
 
-<p class="zero-lead">Define defaults in your reusable Django app, let projects override them in <code>settings.py</code>, and read the values as attributes. Inspired by <a href="https://www.django-rest-framework.org/api-guide/settings/">Django REST Framework</a>.</p>
+<p class="zero-lead">Declare a settings class in your reusable Django app, let projects override it in <code>settings.py</code>, and read prepared values as attributes.</p>
 
 <div class="zero-actions" markdown>
 
 [Get started](usage/quickstart.md){ .md-button .md-button--primary }
-[Constructor reference](usage/reference.md){ .md-button }
+[Constructor reference](usage/api-reference.md){ .md-button }
 
 </div>
-
-<p class="zero-support">Python 3.8+ &nbsp; / &nbsp; Django 2.2.8+ &nbsp; / &nbsp; <a href="usage/compatibility.md">Compatibility</a></p>
 
 </div>
 
@@ -33,39 +31,40 @@ hide:
 
 <div class="zero-preview" markdown>
 
-<p class="zero-preview-label"><strong>Reusable app</strong> · polls/app_settings.py</p>
+<p class="zero-preview-label"><strong>Define</strong> · polls/app_settings.py</p>
 
 ```python
 from zero_settings import ZeroSettings
 
-poll_settings = ZeroSettings(
-    key = "POLLS",
-    defaults = {
-        "QUESTION_LIMIT": 5,
-        "ORDERING": "-pub_date",
-    },
-)
+class Polls(ZeroSettings):
+    ORDERING: str = "-pub_date"
+
+    def QUERY_LIMIT(self, value: int = 5) -> int:
+        if value < 1:
+            raise ValueError("QUERY_LIMIT must be positive.")
+        return value
 ```
 
 </div>
 
 <div class="zero-preview" markdown>
 
-<p class="zero-preview-label"><strong>Django project</strong> · mysite/settings.py</p>
+<p class="zero-preview-label"><strong>Config</strong> · django_project/settings.py</p>
 
 ```python
-POLLS = { "QUESTION_LIMIT": 10 }
+POLLS__QUERY_LIMIT = 10
 ```
 
 </div>
 
 <div class="zero-preview" markdown>
 
-<p class="zero-preview-label"><strong>Read values</strong> · in your app</p>
+<p class="zero-preview-label"><strong>Use</strong> · polls/views.py</p>
 
 ```python
-poll_settings.QUESTION_LIMIT  # 10 (project override)
-poll_settings.ORDERING        # "-pub_date" (app default)
+settings = Polls()
+settings.QUERY_LIMIT  # 10 (project override)
+settings.ORDERING     # "-pub_date" (app default)
 ```
 
 </div>
@@ -80,11 +79,11 @@ poll_settings.ORDERING        # "-pub_date" (app default)
 
 ## Install Django Zero Settings
 
-Install the package in the Django project that uses your app.
+Python 3.8+ &nbsp; / &nbsp; Django 2.2.8+ &nbsp; / &nbsp; [Compatibility](usage/compatibility.md)
 
 </div>
 
-<div markdown>
+<div class="zero-preview" markdown>
 
 === "uv"
 
@@ -104,63 +103,82 @@ Install the package in the Django project that uses your app.
 
 <section class="zero-section" markdown>
 
-## More control over app settings
-
 <div class="zero-features" markdown>
 
 <div class="zero-feature" markdown>
 
-### :lucide-settings: Check setting names
+### :lucide-code: Type validation
 
-Catch misspelled or unsupported setting names. Strict validation rejects names that are missing from your defaults.
+Annotate your settings to validate inputs at runtime, including values inside containers. Checks run during construction or on first access with lazy settings, with errors that identify the setting and expected type.
 
-[Configure validation →](usage/validation.md)
+<div class="zero-preview" markdown>
+
+```python
+class Polls(ZeroSettings):
+    PAGE_SIZE: int = 10
+    ENABLED: bool = True
+
+    def QUERY_LIMIT(self, value: int = 50) -> int:
+        return max(1, value)
+```
+
+</div>
+
+[Explore typing →](usage/typing.md)
 
 </div>
 
 <div class="zero-feature" markdown>
 
-### :lucide-code: Resolve dotted imports
+### :lucide-git-branch: Versioned deprecation
 
-Resolve dotted paths to classes and functions when you read a setting. Choose which names to import with `import_strings`.
+Declare your app's version and schedule setting deprecations with `since` and `removed_in`. Projects receive migration warnings during the deprecation period and clear errors once a setting is removed.
 
-[Use dotted imports →](usage/imports.md)
+<div class="zero-preview" markdown>
+
+```python
+class Polls(ZeroSettings):
+    __version__ = "2.0.0"
+    PAGE_SIZE = 10
+
+    @ZeroSettings.deprecated(
+        "Use PAGE_SIZE instead.",
+        since="2.0.0",
+        removed_in="3.0.0",
+    )
+    def LIMIT(self, value=10):
+        return value
+```
+
+</div>
+
+[Manage versions and deprecations →](usage/deprecation.md)
 
 </div>
 
 <div class="zero-feature" markdown>
 
-### :lucide-archive: Retire old settings
+### :lucide-dot: Resolve imports
 
-Reject settings your app no longer supports. Give callers a migration message with `removed_settings`.
+Use `@ZeroSettings.resolve` to turn dotted paths into Python classes and functions. Imports resolve once per setting, during construction or on first access with lazy settings, so later reads return the stored objects.
 
-[Handle removed settings →](usage/removed-settings.md)
+<div class="zero-preview" markdown>
+
+```python
+class Polls(ZeroSettings):
+    @ZeroSettings.resolve
+    def BACKEND(self, value="builtins.list"):
+        return value
+```
+
+</div>
+
+[Resolve dotted imports →](usage/imports.md)
 
 </div>
 
 </div>
 
 </section>
-
-<div class="zero-bottom" markdown>
-
-<div markdown>
-
-## Test and type<br>your app settings
-
-Clear cached values inside Django settings overrides. Use type hints for the values your app reads.
-
-</div>
-
-<ul class="zero-links">
-<li><a href="usage/quickstart.md#define-defaults">Define defaults and project overrides →</a></li>
-<li><a href="usage/testing.md">Testing →</a></li>
-<li><a href="usage/typing.md">Typing →</a></li>
-<li><a href="contributing/index.md">Contribute to the project →</a></li>
-</ul>
-
-</div>
-
-<p class="zero-credit">The settings API is inspired by <a href="https://www.django-rest-framework.org/api-guide/settings/">Django REST Framework</a>. <a href="https://github.com/aasmpro/django-zero-settings">View the source</a> or read the <a href="contributing/changelog.md">changelog</a>.</p>
 
 </div>

@@ -110,6 +110,33 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.prepare(self.root, self.root, "1.0.0", self.run)
 
+    def test_prepare_preserves_notes_for_supported_changelog_headings(self):
+        for heading in (
+            "## 1.0.2",
+            "## [1.0.2]",
+            "## v1.0.2",
+            "## [v1.0.2]",
+            "## v1.0.2 - 2000-01-01",
+            "## [v1.0.2] - 2000-01-01",
+        ):
+            with self.subTest(heading=heading):
+                self.fixtures()
+                path = self.root / "docs/contributing/changelog.md"
+                notes = "### Added\n\n- Keep these curated notes."
+                other_sections = (
+                    "## v1.0.20\n\nOther version notes.\n\n"
+                    "## 0.1.13 - 1999-01-01\n\nHistorical notes.\n"
+                )
+                path.write_text(f"# Changelog\n\n{heading}\n\n{notes}\n\n{other_sections}")
+
+                self.assertEqual(release.prepare(self.root, self.root, "1.0.2", self.run), notes)
+                prepared = path.read_text()
+                self.assertEqual(
+                    prepared, f"# Changelog\n\n## 1.0.2\n\n{notes}\n\n{other_sections}"
+                )
+                self.assertEqual(release.prepare(self.root, self.root, "1.0.2", self.run), notes)
+                self.assertEqual(path.read_text(), prepared)
+
     def publish(self, runner=None):
         notes = self.base / "notes.md"
         notes.write_text("Notes")

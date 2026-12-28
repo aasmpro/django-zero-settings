@@ -20,3 +20,5 @@ Django Zero Settings is [tested](https://github.com/aasmpro/django-zero-settings
 | 3.13 | 5.1, 5.2, 6.0, 6.1 |
 | 3.14 | 5.2, 6.0, 6.1 |
 | 3.15 | 6.1 |
+
+When migrating from v1, review [constructor argument errors](errors.md#constructor-arguments) and [declaration errors](errors.md#declaration-errors). The [error timing table](errors.md#error-timing) describes when v2 checks fail across strict and lazy modes.

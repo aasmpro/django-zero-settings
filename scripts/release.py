@@ -155,7 +155,7 @@ def prepare(root, candidate, requested, run):
     path = candidate / "docs/contributing/changelog.md"
     text = path.read_text()
     section = re.compile(
-        rf"(?ms)^## \[?{re.escape(requested)}\]?(?=[\s-]|$)[^\n]*\n(.*?)(?=^## |\Z)"
+        rf"(?ms)^## \[?v?{re.escape(requested)}\]?(?=[\s-]|$)[^\n]*\n(.*?)(?=^## |\Z)"
     )
     existing = section.search(text)
     if existing and existing[1].strip():
@@ -268,7 +268,7 @@ def worker(files, base, logs, row, verbose):
         ty = root / ".venv/bin/ty"
         for name, value in (("valid", "True"), ("invalid", '"yes"')):
             (consumer / f"{name}.py").write_text(
-                f'from zero_settings import ZeroSettings\nZeroSettings("APP", {{}}, use_cache={value})\n'
+                f"from zero_settings import ZeroSettings\nZeroSettings(strict={value}, lazy={value})\n"
             )
             output = command(
                 [ty, "check", "--python", ".venv", "--python-version", "3.8", f"{name}.py"],

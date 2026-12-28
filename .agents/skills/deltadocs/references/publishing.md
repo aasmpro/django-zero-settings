@@ -7,10 +7,11 @@ Host it with any suitable static host; deployment requires user authorization.
 DeltaDocs does not provide a deploy or publish CLI command.
 
 `deltadocs export workflow` writes a missing .github/workflows/deltadocs.yml.
-Setup can also copy it. Inspect the bundled workflow before use: it installs uv,
-checks Python versions, runs strict builds on pull requests and deploys the
-default branch through Pages. Commit pyproject.toml and uv.lock, configure Pages
-for GitHub Actions and review permissions/branch rules before enabling publishing.
+Setup can also copy it. Inspect the bundled workflow before use: it uses Python 3.14,
+installs deltadocs==2.4.1 directly with pip, runs a single strict build on pull
+requests and deploys the default branch through Pages. Commit the documentation,
+deltadocs.toml and workflow; pyproject.toml and uv.lock are not required. Configure
+Pages for GitHub Actions and review permissions/branch rules before enabling publishing.
 Do not push, change repository settings, or deploy just because setup was run.
 Repository-only PyPI release automation is not part of the site workflow export.
 

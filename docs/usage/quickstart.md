@@ -1,15 +1,13 @@
 ---
-icon: lucide/book-open
-description: Install Django Zero Settings and configure the Polls app with defaults and project overrides.
+icon: lucide/rocket
+description: Install Django Zero Settings, declare defaults, configure the project, and read your first settings.
 ---
 
 # Quickstart
 
-Make the Polls app from Django’s tutorial configurable with `ZeroSettings`. Define defaults, override them in project settings, and use the values in the index view. The rest of this guide uses the same Polls app.
+Use Django Zero Settings in an existing Django project. The examples call your app `polls`; substitute your app's package name in paths and imports. Run commands from the directory containing `manage.py`.
 
 ## Install
-
-Install into the environment running your Django project:
 
 === "uv"
 
@@ -23,15 +21,7 @@ Install into the environment running your Django project:
     python -m pip install django-zero-settings
     ```
 
-`ZeroSettings` does not need an entry in `INSTALLED_APPS`. The package requires Python 3.8+ and Django 2.2.8+; see [Compatibility](compatibility.md) for tested versions.
-
-??? note "Before you start"
-
-    Use the Polls app after [part 5 of Django’s tutorial](https://docs.djangoproject.com/en/6.1/intro/tutorial05/), with `Question` and `Choice` models, generic views, and view tests. The linked Django 6.1 tutorial requires Python 3.12 or newer.
-
-    The examples use the `polls` package inside `djangotutorial/`, alongside `mysite/` and `manage.py`. If your app has a different package name, substitute it in file paths and imports. Keep the tutorial’s Polls entry in `INSTALLED_APPS`.
-
-    These steps add app settings to the existing project. No model changes or migrations are needed.
+Python 3.8+ and Django 2.2.8+ are required. No `INSTALLED_APPS` entry is needed for this package.
 
 ## Define defaults
 
@@ -40,52 +30,52 @@ Create `polls/app_settings.py`:
 ```python
 from zero_settings import ZeroSettings
 
-poll_settings = ZeroSettings(
-    key="POLLS",
-    defaults={"QUESTION_LIMIT": 5, "ORDERING": "-pub_date"},
-)
+
+class Polls(ZeroSettings):
+    ORDERING = "-pub_date"
+
+    def QUERY_LIMIT(self, value: int = 5):
+        """Maximum number of published questions to show."""
+        if value < 1:
+            raise ValueError("QUERY_LIMIT must be positive.")
+        return value
 ```
 
-`key` names a dictionary in Django settings. `defaults` supplies fallback values and defines the supported setting names.
+The class name supplies the `POLLS` namespace. Uppercase names declare settings; lowercase methods are ordinary helpers. Methods receive the configured value or their `value` parameter default. With the default `strict=True`, the input must match its annotation before the method runs.
 
-## Override a default
+## Configure the project
 
-Add this to `mysite/settings.py`:
+In the project's `settings.py`, use either form, or combine them:
 
 ```python
-POLLS = {"QUESTION_LIMIT": 10}
+POLLS = {"ORDERING": "-pub_date"}
+POLLS__QUERY_LIMIT = 10
 ```
 
-The project overrides `QUESTION_LIMIT` while `ORDERING` keeps its default.
+A prefixed setting wins over the same name in the dictionary. Explicit constructor keyword overrides win over both.
 
-## Read the values
+## Read settings
 
-From the directory containing `manage.py`, run:
-
-```sh
-python manage.py shell
-```
-
-Then read the settings:
+In `python manage.py shell`:
 
 ```python
-from polls.app_settings import poll_settings
+from polls.app_settings import Polls
 
-assert poll_settings.QUESTION_LIMIT == 10
-assert poll_settings.ORDERING == "-pub_date"
+assert Polls().QUERY_LIMIT == 10
+assert Polls(QUERY_LIMIT=2).QUERY_LIMIT == 2
 ```
 
-Construct the instance after Django settings are available. Django commands such as `manage.py shell` configure them for you.
+Construction prepares all settings once, and later attribute reads reuse those values. Create instances after Django settings are configured. For deferred methods and imports, see [lazy resolution](resolution.md#resolve-lazily).
 
-## Use settings in the view
+## Use settings in a view (optional)
 
-In `polls/views.py`, add the settings import and replace `IndexView` with:
+If your app has the `Question` model, index template, and URL configuration from Django's Polls tutorial, use the settings in `polls/views.py`:
 
 ```python
 from django.utils import timezone
 from django.views import generic
 
-from .app_settings import poll_settings
+from .app_settings import Polls
 from .models import Question
 
 
@@ -94,11 +84,10 @@ class IndexView(generic.ListView):
     context_object_name = "latest_question_list"
 
     def get_queryset(self):
+        settings = Polls()
         return Question.objects.filter(pub_date__lte=timezone.now()).order_by(
-            poll_settings.ORDERING
-        )[:poll_settings.QUESTION_LIMIT]
+            settings.ORDERING
+        )[:settings.QUERY_LIMIT]
 ```
 
-Keep the other views, URL patterns, and templates. With enough published questions, `/polls/` now shows ten, newest first; future questions remain excluded. Use a positive integer limit and a valid `Question` ordering field.
-
-Continue with [Configuration](configuration.md) for explicit overrides, [Testing](testing.md) for tests of this view, or the [constructor reference](reference.md) for all options. If setup fails, see [Troubleshooting](troubleshooting.md).
+See [Configuration](configuration.md) for namespaces and configuration sources, [Inheritance](inheritance.md) for subclassing, or [Instance reuse](resolution.md#reuse-an-instance) for cached factories. If an example fails, use the [troubleshooting index](errors.md#troubleshooting).

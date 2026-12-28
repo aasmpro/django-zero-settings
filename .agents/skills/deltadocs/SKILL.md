@@ -6,11 +6,11 @@ description: >-
   DeltaDocs setup and builds, palettes, Markdown components, documentation
   architecture, source-based API references, and documentation drift reviews.
 license: MIT
-compatibility: Requires Python 3.11+ for DeltaDocs CLI operations. Bundled for DeltaDocs 2.4.1 with Zensical 0.1.5. No AI service, Node.js, or internet required to read or install this skill.
+compatibility: Requires Python 3.11+ for DeltaDocs CLI operations. Bundled for DeltaDocs 2.5.0 with Zensical 0.1.5. No AI service, Node.js, or internet required to read or install this skill.
 metadata:
   author: aasmpro
-  version: "2.4.1"
-  deltadocs-version: "2.4.1"
+  version: "2.5.0"
+  deltadocs-version: "2.5.0"
 ---
 
 # DeltaDocs
