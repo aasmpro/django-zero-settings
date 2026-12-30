@@ -1,4 +1,5 @@
 ---
+title: Configure reusable Django app settings
 icon: lucide/settings
 description: Declare class settings, select namespaces, and combine dictionary, prefixed, and constructor configuration.
 ---

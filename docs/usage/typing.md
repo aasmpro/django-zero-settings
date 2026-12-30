@@ -1,4 +1,5 @@
 ---
+title: Type-safe Django app settings
 icon: lucide/code
 description: Check annotated inputs during eager or lazy resolution and understand the limits of static attribute typing.
 ---

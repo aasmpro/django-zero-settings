@@ -4,11 +4,12 @@ build-backend = "uv_build"
 
 [project]
 name = "django-zero-settings"
-version = "2.0.0"
-description = "A Django utility for managing app settings."
+version = "2.0.1"
+description = "Type-safe settings management for reusable Django apps, with validation, lazy loading, import resolution and versioned deprecations."
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = ["Django>=2.2.8"]
+keywords = ["django", "reusable-apps", "app-settings", "configuration", "type-safe", "validation", "lazy-loading"]
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Abolfazl Amiri", email = "aasmpro@gmail.com" }]
@@ -18,11 +19,35 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Framework :: Django :: 2.2",
+    "Framework :: Django :: 3.0",
+    "Framework :: Django :: 3.1",
+    "Framework :: Django :: 3.2",
+    "Framework :: Django :: 4.0",
+    "Framework :: Django :: 4.1",
+    "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.0",
+    "Framework :: Django :: 5.1",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
     "Typing :: Typed",
 ]
 
 [project.urls]
-Homepage = "https://github.com/aasmpro/django-zero-settings"
+Homepage = "https://gh.amiri.cc/django-zero-settings/"
+Documentation = "https://gh.amiri.cc/django-zero-settings/"
+Repository = "https://github.com/aasmpro/django-zero-settings"
+Changelog = "https://gh.amiri.cc/django-zero-settings/contributing/changelog/"
+Issues = "https://github.com/aasmpro/django-zero-settings/issues"
 
 [dependency-groups]
 dev = [

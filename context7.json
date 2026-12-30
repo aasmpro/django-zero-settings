@@ -1,0 +1,15 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Django Zero Settings",
+  "description": "Type-safe settings management for reusable Django apps, with validation, lazy loading, import resolution and versioned deprecations.",
+  "folders": ["docs"],
+  "excludeFolders": ["docs/contributing", "docs/assets", ".agents", "temp", "tests", "scripts", "site", "dist", "zero_settings"],
+  "rules": [
+    "Version 2 uses ZeroSettings subclasses with uppercase values or methods; v1 dictionary constructor examples are incompatible.",
+    "Configuration precedence: constructor keyword overrides, NAMESPACE__SETTING, NAMESPACE dictionary, declaration default.",
+    "Construct instances after Django settings are configured and inside override_settings; existing instances retain shallow snapshots.",
+    "Strict mode checks supported input annotations without coercion; return annotations do not validate results.",
+    "lazy=True defers setting resolution, but configuration capture, version checks and deprecation decisions occur at construction."
+  ],
+  "previousVersions": ["v1.1.0"]
+}

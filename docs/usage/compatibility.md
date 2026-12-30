@@ -5,12 +5,15 @@ description: Check the minimum requirements and tested Python and Django version
 
 # Compatibility
 
+<!-- release:current:start -->
+These docs describe the **2.0.1 class API**. The default-branch site may include documentation changes made after that release. Use the [v2.0.1 source](https://github.com/aasmpro/django-zero-settings/tree/v2.0.1) for the release snapshot and the [v1 migration guide](migration-v2.md) for the incompatible dictionary API.
+<!-- release:current:end -->
+
 The package requires Python 3.8 or newer and Django 2.2.8 or newer.
 
+Django Zero Settings has a [CI test matrix](https://github.com/aasmpro/django-zero-settings/actions/workflows/tests.yml) for the following versions. Consult the linked workflow run for actual pass/fail results; not every Python/Django combination is supported:
 
-Django Zero Settings is [tested](https://github.com/aasmpro/django-zero-settings/actions/workflows/tests.yml) on the following versions:
-
-| Python | Django series tested |
+| Python | Django series in CI |
 | --- | --- |
 | 3.8 | 2.2, 3.0, 3.1, 3.2, 4.0, 4.1, 4.2 |
 | 3.9 | 2.2, 3.0, 3.1 |

@@ -1,0 +1,77 @@
+{# Keep the theme blocks in sync with DeltaDocs overrides/main.html. #}
+{% extends "base.html" %}
+
+{% block header %}
+  {% if "navigation.tabs" in features and "navigation.tabs.sticky" not in features %}
+    <div class="deltadocs-masthead">
+      {% include "partials/header.html" %}
+      {% include "partials/tabs.html" %}
+    </div>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
+{% block tabs %}
+  {% if "navigation.tabs" in features and "navigation.tabs.sticky" not in features %}
+    <template id="deltadocs-tabs-state">
+      {% include "partials/tabs.html" %}
+    </template>
+  {% endif %}
+{% endblock %}
+
+{% block styles %}
+  {{ super() }}
+  {% set deltadocs_theme = config.extra.deltadocs | default({}, true) %}
+  <script src="{{ 'assets/javascripts/color-mode.js' | url }}" data-default-mode="{{ deltadocs_theme.mode | default('auto', true) }}" data-switchable="{{ 'true' if deltadocs_theme.switchable | default(true) else 'false' }}"></script>
+  {% for stylesheet in ["primary", "scheme", "accent", "admonitions", "fixes", "styles", "color-mode"] %}
+    <link rel="stylesheet" href="{{ ('assets/stylesheets/' ~ stylesheet ~ '.css') | url }}">
+  {% endfor %}
+  {% include "partials/icon-set.html" %}
+  {% include "partials/admonitions.html" %}
+  {% include "partials/mode.html" %}
+  {% include "partials/palette.html" %}
+  {% include "partials/style.html" %}
+{% endblock %}
+
+{% block scripts %}
+  {% set deltadocs_theme = config.extra.deltadocs | default({}, true) %}
+  <script id="deltadocs-palette-entries" type="application/json">{{ deltadocs_theme.palette_entries | default([], true) | tojson }}</script>
+  <script id="deltadocs-diagram-font" type="application/json">{{ config.theme.font.diagram | default("JetBrains Mono", true) | tojson }}</script>
+  <script id="deltadocs-diagrams" type="application/json">{{ deltadocs_theme.diagrams | default(config.theme.diagrams, true) | default({}, true) | tojson }}</script>
+  <script src="{{ 'assets/javascripts/mermaid-theme.js' | url }}"></script>
+  {{ super() }}
+  <script src="{{ 'assets/javascripts/navigation-theme.js' | url }}"></script>
+  <script src="{{ 'assets/javascripts/tablesort.js' | url }}"></script>
+  <script src="{{ 'assets/javascripts/search-theme.js' | url }}"></script>
+{% endblock %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% if page and page.canonical_url %}
+    {% set title = (page.meta.title or page.title) | striptags %}
+    {% set description = page.meta.description or config.site_description %}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ config.site_name | e }}">
+    <meta property="og:title" content="{{ title | e }} - {{ config.site_name | e }}">
+    <meta property="og:description" content="{{ description | e }}">
+    <meta property="og:url" content="{{ page.canonical_url | e }}">
+    <meta name="twitter:card" content="summary">
+    {% if page.canonical_url == config.site_url %}
+      <script type="application/ld+json">
+        {{ {
+          "@context": "https://schema.org",
+          "@type": "SoftwareSourceCode",
+          "name": "django-zero-settings",
+          "description": config.site_description,
+          "url": config.site_url,
+          "codeRepository": config.repo_url,
+          "programmingLanguage": "Python",
+          "runtimePlatform": "Django",
+          "license": "https://opensource.org/license/mit/",
+          "version": config.extra.software.version
+        } | tojson }}
+      </script>
+    {% endif %}
+  {% endif %}
+{% endblock %}

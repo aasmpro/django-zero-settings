@@ -1,4 +1,5 @@
 ---
+title: Validate Django app settings and require values
 icon: lucide/check
 description: Write custom value checks, require configured values, and derive settings from other settings.
 ---

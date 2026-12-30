@@ -1,4 +1,5 @@
 ---
+title: Test Django app settings with override_settings
 icon: lucide/flask-conical
 description: Create fresh instances inside Django overrides and manage optional factory caching in tests.
 ---

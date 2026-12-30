@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --locked python
 """Repository-local release helper. Requires Python 3.11+ and uv."""
 
 from __future__ import annotations
@@ -14,14 +14,27 @@ import shlex
 import stat
 import subprocess
 import tempfile
+import time
 import tomllib
+
+from _tools import comparison_local
 
 VERSION = re.compile(r"v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 VERSION_FILES = (
     "pyproject.toml",
     "uv.lock",
     "zero_settings/__init__.py",
+    "deltadocs.toml",
     "docs/contributing/changelog.md",
+    "docs/usage/compatibility.md",
+    "docs/contributing/releases.md",
+)
+COMPARISON_FILES = (
+    "docs/comparisons/comparison.json",
+    *(
+        f"docs/comparisons/{name}.md"
+        for name in ("index", "configuration", "lifecycle", "development", "project-details")
+    ),
 )
 
 
@@ -112,6 +125,36 @@ def assert_unchanged(root, run, original):
         )
 
 
+def update_release_docs(candidate, requested):
+    """Update explicitly managed references, preserving examples and dated evidence."""
+    major, minor, patch = version(requested)
+    following = f"{major}.{minor}.{patch + 1}"
+    sections = {
+        "docs/usage/compatibility.md": {"current": requested},
+        "docs/contributing/releases.md": {
+            "prepare": following,
+            "publish": following,
+            "comparison": requested,
+        },
+    }
+    for filename, replacements in sections.items():
+        path = candidate / filename
+        text = path.read_text()
+        for name, value in replacements.items():
+            pattern = re.compile(
+                rf"(<!-- release:{name}:start -->\n)(.*?)(<!-- release:{name}:end -->)",
+                re.S,
+            )
+            if len(pattern.findall(text)) != 1:
+                raise RuntimeError(f"Expected one release:{name} section in {filename}")
+            match = pattern.search(text)
+            content, count = re.subn(r"(?<![\d.])\d+\.\d+\.\d+(?!\d|\.\d)", value, match[2])
+            if not count:
+                raise RuntimeError(f"Expected a version in release:{name} section in {filename}")
+            text = text[: match.start(2)] + content + text[match.end(2) :]
+        path.write_text(text)
+
+
 def prepare(root, candidate, requested, run):
     current = tomllib.loads((candidate / "pyproject.toml").read_text())["project"]["version"]
     if version(requested) < version(current):
@@ -137,6 +180,16 @@ def prepare(root, candidate, requested, run):
     if count != 1:
         raise RuntimeError("Expected one VERSION tuple")
     path.write_text(text)
+    path = candidate / "deltadocs.toml"
+    text, count = re.subn(
+        r'(?m)^(\[extra\.software\]\n(?:[^\[\n]*\n)*?version = )"[^"\n]+"',
+        rf'\g<1>"{requested}"',
+        path.read_text(),
+    )
+    if count != 1:
+        raise RuntimeError("Expected one extra.software.version in deltadocs.toml")
+    path.write_text(text)
+    update_release_docs(candidate, requested)
     tags = run.git(root, "tag", "--merged", "HEAD").splitlines()
     tags = [tag for tag in tags if VERSION.fullmatch(tag) and version(tag) < version(requested)]
     preceding = (
@@ -258,11 +311,17 @@ def worker(files, base, logs, row, verbose):
             ["ruff", "check", "zero_settings", "tests", "scripts"],
             ["ruff", "format", "--check", "zero_settings", "tests", "scripts"],
             ["ty", "check"],
-            ["python", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"],
+            ["python", "-m", "unittest", "discover", "-s", "scripts/tests", "-t", "scripts"],
         ):
             command(["uv", "run", "--locked", *args])
         consumer = base / f"consumer-{runtime}"
         consumer.mkdir()
+        # Stop ty's project discovery at the consumer, rather than inheriting
+        # the checkout's source search paths through the repository-root temp/.
+        (consumer / "pyproject.toml").write_text(
+            '[project]\nname = "release-consumer"\nversion = "0.0.0"\n'
+            'requires-python = ">=3.8"\n\n[tool.ty]\n'
+        )
         command(["uv", "venv", "--python", runtime, consumer / ".venv"])
         command(["uv", "pip", "install", "--python", consumer / ".venv/bin/python", wheel])
         ty = root / ".venv/bin/ty"
@@ -277,12 +336,57 @@ def worker(files, base, logs, row, verbose):
             )
             if name == "invalid" and "invalid-argument-type" not in output:
                 raise RuntimeError("Expected installed wheel type diagnostic")
+            if name == "invalid" and "/site-packages/zero_settings/" not in output.replace(
+                "\\", "/"
+            ):
+                raise RuntimeError("Type diagnostic did not resolve the installed wheel")
     if failures:
         raise RuntimeError("\n".join(failures))
     print(f"[Python {runtime}] passed", flush=True)
 
 
+def verify_comparison(candidate, logs, verbose):
+    """Generate and validate the local comparison and final documentation snapshot."""
+    run = Runner(logs / "comparison.log", verbose, "comparison")
+    env = dict(
+        os.environ,
+        UV_PROJECT_ENVIRONMENT=str(candidate / ".venv"),
+        UV_CACHE_DIR=str(candidate / ".uv-cache"),
+    )
+    for key in ("PYTHONPATH", "VIRTUAL_ENV", "DJANGO_SETTINGS_MODULE"):
+        env.pop(key, None)
+
+    def command(args):
+        return run.run(args, candidate, env=env)
+
+    print(f"[docs] generating local comparison and checking docs (log: {run.log})", flush=True)
+    command(["uv", "sync", "--locked", "--python", "3.12"])
+    command(["uv", "build", "--python", "3.12", "--no-sources"])
+    wheel = next((candidate / "dist").glob("*.whl"))
+    comparison_local.prepare(candidate, wheel)
+    probes = candidate / "temp/comparison-probes.json"
+    pairs = candidate / "temp/comparison-matrix.json"
+    cli = ["uv", "run", "--locked", "python", "scripts/docs.py"]
+    command([*cli, "comparison", "verify", "--package", wheel, "--report", probes])
+    command([*cli, "comparison", "verify", "--zero-matrix", "--package", wheel, "--report", pairs])
+    comparison_local.record(candidate, probes, pairs)
+    command([*cli, "comparison", "render"])
+    command([*cli, "comparison", "render", "--check"])
+    command([*cli, "examples", "--package", wheel])
+    command(["uv", "run", "--locked", "deltadocs", "build", "--strict"])
+    command([*cli, "check"])
+    print("[docs] comparison, examples, strict build and site checks passed", flush=True)
+    return {
+        name: (
+            "100755" if (candidate / name).stat().st_mode & stat.S_IXUSR else "100644",
+            (candidate / name).read_bytes(),
+        )
+        for name in COMPARISON_FILES
+    }
+
+
 def verify(files, candidate, temporary, logs, verbose):
+    files.update(verify_comparison(candidate, logs, verbose) or {})
     failures = []
     rows = matrix(candidate)
     with ThreadPoolExecutor(max_workers=len(rows)) as pool:
@@ -365,7 +469,9 @@ def verify_tree(root, run, files, ref):
         if kind != "blob" or expected is None:
             raise RuntimeError(f"Unexpected committed path: {name}")
         # hash-object without --path does not apply clean filters.
-        with tempfile.TemporaryDirectory() as directory:
+        temporary = root / "temp"
+        temporary.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=temporary) as directory:
             path = Path(directory) / "blob"
             path.write_bytes(expected[1])
             wanted = run.git(root, "hash-object", "--no-filters", str(path))
@@ -421,6 +527,61 @@ def publish(root, run, files, requested, branch, repo, notes_path):
         ],
         root,
     )
+    return committed
+
+
+def wait_for_publication(root, run, repo, revision, *, timeout=3600):
+    """Observe both workflows for the exact published commit, without retrying writes."""
+    pending = {"publish.yml": "release", "deltadocs.yml": "push"}
+    deadline = time.monotonic() + timeout
+    announced = set()
+    while pending:
+        for workflow, event in list(pending.items()):
+            runs = json.loads(
+                run.run(
+                    [
+                        "gh",
+                        "run",
+                        "list",
+                        "--repo",
+                        repo,
+                        "--workflow",
+                        workflow,
+                        "--commit",
+                        revision,
+                        "--event",
+                        event,
+                        "--limit",
+                        "20",
+                        "--json",
+                        "databaseId,status,conclusion,url,headSha,event",
+                    ],
+                    root,
+                )
+            )
+            matches = [r for r in runs if r["headSha"] == revision and r["event"] == event]
+            if not matches:
+                continue
+            observed = matches[0]
+            if workflow not in announced:
+                print(f"[publication] Waiting for {workflow}: {observed['url']}", flush=True)
+                announced.add(workflow)
+            if observed["status"] != "completed":
+                continue
+            if observed["conclusion"] != "success":
+                raise RuntimeError(
+                    f"{workflow} {observed['conclusion']}: {observed['url']}; "
+                    "the release already exists. Inspect or rerun the workflow; do not recreate the tag."
+                )
+            print(f"[publication] {workflow} succeeded: {observed['url']}", flush=True)
+            del pending[workflow]
+        if pending:
+            if time.monotonic() >= deadline:
+                raise RuntimeError(
+                    "Timed out waiting for " + ", ".join(pending) + "; release already exists. "
+                    "Inspect GitHub Actions, including any pending environment approvals."
+                )
+            time.sleep(10)
 
 
 def main(argv=None):
@@ -438,20 +599,7 @@ def main(argv=None):
         except ValueError as error:
             parser.error(str(error))
     root = Path(__file__).resolve().parents[1]
-    # Resolve Git metadata without creating files in the source snapshot.
-    result = subprocess.run(
-        ["git", "rev-parse", "--git-common-dir"],
-        cwd=root,
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    logs = (
-        (root / result.stdout.strip()).resolve()
-        / "release-logs"
-        / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
-    )
+    logs = root / "temp" / "release-logs" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
     logs.mkdir(parents=True)
     run = Runner(logs / "main.log", args.verbose)
     stage = "preflight"
@@ -468,7 +616,9 @@ def main(argv=None):
                     raise RuntimeError(f"Local tag collision: {tag}")
             remote_tags(root, run, requested)
         publication = preflight(root, run, requested) if args.publish else None
-        with tempfile.TemporaryDirectory(prefix="zero-settings-release-") as directory:
+        with tempfile.TemporaryDirectory(
+            prefix="zero-settings-release-", dir=root / "temp"
+        ) as directory:
             temporary = Path(directory)
             candidate = temporary / "candidate"
             materialize(original[2], candidate)
@@ -488,7 +638,7 @@ def main(argv=None):
             if requested:
                 stage = "apply candidate"
                 # No Git index mutations in preparation mode.
-                for name in VERSION_FILES:
+                for name in (*VERSION_FILES, *COMPARISON_FILES):
                     (root / name).write_bytes(files[name][1])
             if publication:
                 branch, repo = publication
@@ -500,7 +650,9 @@ def main(argv=None):
                 if capture(root, run) != files:
                     raise RuntimeError("Source changed before publication")
                 stage = "publication"
-                publish(root, run, files, requested, branch, repo, notes_path)
+                revision = publish(root, run, files, requested, branch, repo, notes_path)
+                stage = "publication workflows"
+                wait_for_publication(root, run, repo, revision)
         print(
             f"[release] {'Published' if args.publish else 'Prepared' if requested else 'Verified'} successfully. Logs: {logs}"
         )

@@ -3,11 +3,17 @@
 
 # [Django Zero Settings](https://gh.amiri.cc/django-zero-settings/)
 
-**Type-safe**<br>
-**app settings,**<br>
-**without hassles.**
+**Type-safe app settings, without hassles.**
+
+Type-safe settings management for reusable Django apps, with validation, lazy loading, import resolution and versioned deprecations.
 
 Declare reusable Django app settings as a class. Projects configure them in `settings.py`, and each new instance captures configuration and resolves its values once, immediately or lazily. Later reads return prepared attributes.
+
+## When to use it
+
+Use it when you maintain a reusable Django app and need namespaced defaults, required values, custom validation, or configurable Python backends. It centralizes Django application configuration in one class while projects keep using `settings.py`.
+
+For a few simple values, native Django `getattr(settings, name, default)` may be enough. See the [alternatives comparison](https://gh.amiri.cc/django-zero-settings/comparisons/) for django-appconf, DRF APISettings, typed settings libraries and Pydantic.
 
 ## Install
 
@@ -70,6 +76,15 @@ Every new instance captures current Django configuration and prepares its values
 
 Use `@ZeroSettings.deprecated` to warn about old configuration or schedule its removal by app version. See [Deprecation](https://gh.amiri.cc/django-zero-settings/usage/deprecation/) for examples and version rules.
 
+## Trade-offs
+
+- Runtime checks validate inputs without coercion; method return values are not checked. Annotations on setting methods do not give static analyzers the type of the resolved attribute.
+- Instances keep shallow configuration snapshots. Construct a fresh instance inside `override_settings`; existing instances do not refresh automatically.
+- This package reads Django configuration. It does not load environment variables, `.env` files or secrets stores. Django settings must be configured before construction.
+- Eager construction runs your setting methods and imports. Use `lazy=True` when deferring that work is appropriate.
+
+See [compatibility and the CI matrix](https://gh.amiri.cc/django-zero-settings/usage/compatibility/) for supported version pairs.
+
 ## Documentation
 
 - [Quickstart](https://gh.amiri.cc/django-zero-settings/usage/quickstart/)
@@ -85,6 +100,8 @@ Use `@ZeroSettings.deprecated` to warn about old configuration or schedule its r
 - [Errors & warnings](https://gh.amiri.cc/django-zero-settings/usage/errors/)
 - [Compatibility](https://gh.amiri.cc/django-zero-settings/usage/compatibility/)
 - [Development](https://gh.amiri.cc/django-zero-settings/contributing/)
+- [Release workflow](https://gh.amiri.cc/django-zero-settings/contributing/releases/)
 - [Changelog](https://gh.amiri.cc/django-zero-settings/contributing/changelog/)
-
-Version 2.0.0 replaces the dictionary-based constructor API. There is no v1 compatibility layer.
+- [FAQ](https://gh.amiri.cc/django-zero-settings/usage/faq/)
+- [Alternatives and migration](https://gh.amiri.cc/django-zero-settings/comparisons/)
+- [Migrate from v1 to v2](https://gh.amiri.cc/django-zero-settings/usage/migration-v2/)

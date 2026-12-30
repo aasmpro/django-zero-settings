@@ -1,4 +1,5 @@
 ---
+title: Resolve dotted import paths in Django settings
 icon: lucide/dot
 description: Resolve configured dotted paths into Python objects once, during construction or first access.
 ---

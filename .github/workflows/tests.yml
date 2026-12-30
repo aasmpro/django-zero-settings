@@ -26,7 +26,7 @@ jobs:
       - run: uv run --locked ruff check zero_settings tests scripts
       - run: uv run --locked ruff format --check zero_settings tests scripts
       - run: uv run --locked ty check
-      - run: uv run --locked python -m unittest discover -s scripts -v
+      - run: uv run --locked python -m unittest discover -s scripts/tests -t scripts -v
 
   build:
     name: Build and verify distributions

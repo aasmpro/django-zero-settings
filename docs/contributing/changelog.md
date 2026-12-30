@@ -5,7 +5,22 @@ description: Review Django Zero Settings release history, compatibility changes,
 
 # Changelog
 
-## 2.0.0
+## 2.0.1
+
+### Changed
+
+- Include local comparison generation, comparison probes, migration examples, the strict docs build, and site validation in release verification. Documentation failures block publication before staging, commits, or tags.
+- Read candidate comparison metadata from the built local wheel so unpublished versions can be evaluated before release. Record fresh observations while preserving historical evidence and dated PyPI metadata.
+- Wait for the published commit's PyPI and GitHub Pages workflows, report failures and timeouts, and keep recovery logs under `temp/release-logs/`.
+- Isolate installed-wheel typing checks from the checkout's source configuration and verify that type diagnostics resolve the installed package.
+
+### Documentation
+
+- Document the complete prepare, review, and publish workflow, including Ruff, tests, local comparisons, docs checks, and deployment monitoring.
+- Clarify that feature assessments remain maintained review input and that a published-metadata refresh is optional after release.
+- Update the Development guide with focused checks, full candidate verification, CI triggers, comparison reports, and temporary-file conventions.
+
+## v2.0.0
 
 ### Breaking changes
 

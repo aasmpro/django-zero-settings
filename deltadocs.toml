@@ -1,7 +1,8 @@
 [project]
+exclude_docs = "/overrides/"
 extra_css = ["assets/landing.css", "assets/admonitions.css"]
 name = "Django Zero Settings"
-description = "Define defaults for reusable Django apps, override them in Django settings, and read values as attributes."
+description = "Type-safe settings management for reusable Django apps, with validation, lazy loading, import resolution and versioned deprecations."
 url = "https://gh.amiri.cc/django-zero-settings/"
 
 [repo]
@@ -15,7 +16,7 @@ mode = "dark"
 switchable = false
 surface_mode = "opaque"
 icon_set = "lucide"
-custom_dir = "overrides"
+custom_dir = "docs/overrides/"
 features = ["content.action.copy", "content.code.copy", "search.highlight", "content.action.edit"]
 
 [theme.font]
@@ -39,10 +40,12 @@ table_header_bg = "#181D27"
 features = ["tabs", "instant", "top", "footer", "sections"]
 items = [{ Home = "index.md" }, { Usage = [
     { "Getting started" = [{ Quickstart = "usage/quickstart.md" }] },
-    { Settings = [{ Configuration = "usage/configuration.md" }, { "Value validation" = "usage/validation.md" }, { "Type checking" = "usage/typing.md" }, { "Import resolution" = "usage/imports.md" }, { Inheritance = "usage/inheritance.md" }] },
+    { Settings = [{ Configuration = "usage/configuration.md" }, { "Value validation" = "usage/validation.md" }, { "Type checking" = "usage/typing.md" }, { "Import resolution" = "usage/imports.md" }, { Inheritance = "usage/inheritance.md" }, { Tests = "usage/testing.md" }] },
     { Lifecycle = [{ "Settings resolution" = "usage/resolution.md" }, { "Versioned deprecation" = "usage/deprecation.md" }] },
-    { Development = [{ "Testing settings" = "usage/testing.md" }] },
-    { Reference = [{ "API reference" = "usage/api-reference.md" }, { "Errors & warnings" = "usage/errors.md" }, { Compatibility = "usage/compatibility.md" }] },
+    { Reference = [{ "API reference" = "usage/api-reference.md" }, { "Errors & warnings" = "usage/errors.md" }] },
+] }, { Guides = [
+    { General = [{ FAQ = "usage/faq.md" }, { Compatibility = "usage/compatibility.md" }, { "Migrate to ZeroSettings" = "comparisons/migration.md" }, { "Migrate from v1" = "usage/migration-v2.md" }] },
+    { Comparison = [{ Overview = "comparisons/index.md" }, { Configuration = "comparisons/configuration.md" }, { Lifecycle = "comparisons/lifecycle.md" }, { Development = "comparisons/development.md" }, { "Project details" = "comparisons/project-details.md" }] },
 ] }, { Contribution = [{ "Contribute" = [{ Development = "contributing/index.md" }] }, { "Releases" = [{ "Release guide" = "contributing/releases.md" }, { Changelog = "contributing/changelog.md" }] }] }]
 
 [footer]
@@ -56,10 +59,11 @@ full_output = "llms-full.txt"
 
 [plugins.llmstxt.sections]
 "Getting started" = ["index.md", "usage/quickstart.md"]
-Settings = ["usage/configuration.md", "usage/validation.md", "usage/typing.md", "usage/imports.md", "usage/inheritance.md"]
+Settings = ["usage/configuration.md", "usage/validation.md", "usage/typing.md", "usage/imports.md", "usage/inheritance.md", "usage/testing.md"]
 Lifecycle = ["usage/resolution.md", "usage/deprecation.md"]
-Development = ["usage/testing.md"]
-Reference = ["usage/api-reference.md", "usage/errors.md", "usage/compatibility.md"]
+Reference = ["usage/api-reference.md", "usage/errors.md"]
+"General guides" = ["usage/faq.md", "usage/compatibility.md", "comparisons/migration.md", "usage/migration-v2.md"]
+Comparison = ["comparisons/index.md", "comparisons/configuration.md", "comparisons/lifecycle.md", "comparisons/development.md", "comparisons/project-details.md"]
 Contributing = ["contributing/index.md", "contributing/releases.md", "contributing/changelog.md"]
 
 [[plugins]]
@@ -84,3 +88,7 @@ minify_js = true
 "usage/removed-settings.md" = "usage/deprecation.md"
 "usage/reference.md" = "usage/api-reference.md"
 "usage/troubleshooting.md" = "usage/errors.md"
+
+# Updated by scripts/release.py; validated against pyproject.toml by scripts/docs.py check.
+[extra.software]
+version = "2.0.1"

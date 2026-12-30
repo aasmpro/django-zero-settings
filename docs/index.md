@@ -1,7 +1,7 @@
 ---
-title: Home
+title: Type-safe settings for reusable Django apps
 icon: lucide/house
-description: Define defaults for reusable Django apps, override them in settings.py, and read settings as attributes.
+description: Type-safe settings management for reusable Django apps, with validation, lazy loading, import resolution and versioned deprecations.
 hide:
   - navigation
   - toc
@@ -21,7 +21,7 @@ hide:
 <div class="zero-actions" markdown>
 
 [Get started](usage/quickstart.md){ .md-button .md-button--primary }
-[Constructor reference](usage/api-reference.md){ .md-button }
+[Configuration guide](usage/configuration.md){ .md-button }
 
 </div>
 
@@ -174,6 +174,36 @@ class Polls(ZeroSettings):
 </div>
 
 [Resolve dotted imports →](usage/imports.md)
+
+</div>
+
+</div>
+
+</section>
+
+<section class="zero-section" markdown>
+
+## Explore further
+
+<div class="zero-explore" markdown>
+
+<div class="zero-explore-card" markdown>
+
+### More ways to configure your app
+
+Explore lazy loading, dependent settings, shared defaults and isolated test overrides.
+
+[Setting resolution](usage/resolution.md) · [Validation](usage/validation.md) · [Inheritance](usage/inheritance.md) · [Testing](usage/testing.md)
+
+</div>
+
+<div class="zero-explore-card" markdown>
+
+### How does it compare?
+
+Compare Django Zero Settings with django-appconf, typed-app-settings, DRF's APISettings and other approaches. Review capabilities, trade-offs and migration paths.
+
+[Compare alternatives](comparisons/index.md) · [Migration guides](comparisons/migration.md)
 
 </div>
 

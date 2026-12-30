@@ -61,10 +61,16 @@
 .zero-home .zero-feature > p:last-child { margin-top: auto; padding-top: 1rem; }
 .zero-home .zero-feature code { overflow-wrap: anywhere; }
 .zero-home .zero-feature .twemoji { color: var(--home-accent); width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+.zero-home .zero-explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+.zero-home .zero-explore-card { display: flex; flex-direction: column; min-width: 0; padding: 1.5rem; border-radius: .4rem; background: var(--home-panel); }
+.zero-home .zero-explore-card h3 { font-size: .9rem; margin: 0 0 .5rem; }
+.zero-home .zero-explore-card > p { font-size: .75rem; line-height: 1.8; color: var(--home-muted); }
+.zero-home .zero-explore-card > p:last-child { margin-top: auto; margin-bottom: 0; padding-top: 1rem; }
 @media (max-width: 850px) {
   .zero-home .zero-hero { grid-template-columns: 1fr; gap: 2rem; padding: 1.5rem 0 3rem; }
   .zero-home .zero-install { grid-template-columns: 1fr; gap: 1rem; }
   .zero-home .zero-features { grid-template-columns: 1fr; gap: 1rem; }
+  .zero-home .zero-explore { grid-template-columns: 1fr; gap: 1rem; }
   .zero-home h1 { font-size: clamp(2rem, 8vw, 3rem); }
   .zero-home { padding-top: .5rem; }
 }

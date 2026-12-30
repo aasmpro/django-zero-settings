@@ -1,4 +1,5 @@
 ---
+title: Deprecate Django app settings by version
 icon: lucide/git-branch
 description: Warn about deprecated configuration or reject retired settings with an explicit migration message.
 ---
